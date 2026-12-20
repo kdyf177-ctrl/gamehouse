@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winter Realms — Loading</title>
+
+<!-- فونت فانتزی از Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=MedievalSharp&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   صفحه ورود / لودینگ بازی — استایل Clash of Clans (زمستانی تاریک)
+   ============================================================ */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Cinzel', 'MedievalSharp', serif;
+  background: #0b1020;
+  color: #fff;
+  user-select: none;
+}
+
+/* ---------- ۱) پس‌زمینه تمام‌صفحه ---------- */
+.bg {
+  position: fixed;
+  inset: 0;
+  /* تصویر زمستانی تاریک فانتزی (می‌توانید آدرس را عوض کنید) */
+  background:
+    linear-gradient(to bottom, rgba(6,10,24,.55) 0%, rgba(6,10,24,.25) 45%, rgba(4,7,18,.9) 100%),
+    url('https://images.unsplash.com/photo-1483664852095-d6cc6870702d?auto=format&fit=crop&w=2400&q=80')
+    center center / cover no-repeat;
+  animation: bgDrift 30s ease-in-out infinite alternate;
+}
+/* حرکت آرام پس‌زمینه برای حس زنده بودن */
+@keyframes bgDrift {
+  from { transform: scale(1.0); }
+  to   { transform: scale(1.08); }
+}
+
+/* برف در حال باریدن */
+.snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background-image:
+    radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,.9), transparent),
+    radial-gradient(2px 2px at 70% 60%, rgba(255,255,255,.8), transparent),
+    radial-gradient(1.5px 1.5px at 40% 80%, rgba(255,255,255,.7), transparent),
+    radial-gradient(2.5px 2.5px at 85% 20%, rgba(255,255,255,.85), transparent),
+    radial-gradient(1.5px 1.5px at 10% 70%, rgba(255,255,255,.7), transparent);
+  background-size: 220px 220px, 300px 300px, 180px 180px, 340px 340px, 260px 260px;
+  animation: snowFall 18s linear infinite;
+  opacity: .7;
+}
+@keyframes snowFall {
+  from { background-position: 0 -300px, 0 -400px, 0 -250px, 0 -500px, 0 -350px; }
+  to   { background-position: 0 300px, 0 400px, 0 250px, 0 500px, 0 350px; }
+}
+
+/* ---------- ۲) جعبه لوگو (گوشه بالا-راست) ---------- */
+.logo {
+  position: fixed;
+  top: 28px;
+  right: 32px;
+  z-index: 5;
+  width: 240px;
+  height: 96px;
+  background: #000;                 /* جعبه مشکی ساده — جای لوگوی بازی */
+  border: 2px solid rgba(255,255,255,.14);
+  border-radius: 6px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: logoIn .8s ease both;
+}
+/* برچسب کوچک راهنمای داخل جعبه */
+.logo::after {
+  content: "LOGO";
+  font-size: 13px;
+  letter-spacing: 6px;
+  color: rgba(255,255,255,.35);
+}
+@keyframes logoIn {
+  from { opacity: 0; transform: translateY(-18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* عنوان بازی (وسط بالا) */
+.title {
+  position: fixed;
+  top: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  text-align: center;
+  animation: logoIn 1s .2s ease both;
+}
+.title h1 {
+  font-size: clamp(28px, 5vw, 54px);
+  font-weight: 900;
+  letter-spacing: 4px;
+  background: linear-gradient(#fff5cc, #ffd54f 45%, #b8860b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,.8));
+}
+.title p {
+  font-family: 'MedievalSharp', serif;
+  font-size: clamp(12px, 1.6vw, 16px);
+  color: #cfe3ff;
+  letter-spacing: 3px;
+  opacity: .85;
+  margin-top: 4px;
+}
+
+/* ---------- ۳) کانتینر لودینگ (وسط پایین) ---------- */
+.loader {
+  position: fixed;
+  left: 50%;
+  bottom: 9vh;
+  transform: translateX(-50%);
+  z-index: 5;
+  width: min(620px, 88vw);
+  padding: 22px 26px 18px;
+  background: rgba(10, 14, 28, .72);        /* نیمه‌شفاف تاریک برای خوانایی */
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 14px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 18px 50px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.08);
+  animation: loaderIn .9s .35s ease both;
+}
+@keyframes loaderIn {
+  from { opacity: 0; transform: translate(-50%, 24px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* متن بالای نوار */
+.loading-text {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 15px;
+  letter-spacing: 3px;
+  font-weight: 700;
+  color: #ffe9a8;
+  margin-bottom: 10px;
+  text-shadow: 0 2px 6px rgba(0,0,0,.8);
+}
+.loading-text .pct { font-size: 13px; color: #e6edff; letter-spacing: 1px; }
+
+/* بدنه نوار لودینگ */
+.bar {
+  position: relative;
+  height: 26px;
+  border-radius: 14px;
+  background: rgba(0,0,0,.55);
+  border: 1px solid rgba(255,255,255,.22);
+  overflow: hidden;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.7);
+}
+
+/* پیشرفت ۰٪ → ۱۰۰٪ با انیمیشن روان */
+.bar-fill {
+  position: absolute;
+  inset: 0;
+  width: 0%;
+  border-radius: 14px;
+  /* گرادیان جادویی بنفش/طلایی */
+  background: linear-gradient(90deg, #7b2ff7, #b06ab3 35%, #ffd54f 75%, #fff3b0);
+  box-shadow: 0 0 18px rgba(176,106,179,.9), 0 0 34px rgba(255,213,79,.55);
+  animation: fill 3.4s cubic-bezier(.35,.1,.25,1) forwards;
+}
+/* درخشش متحرک روی نوار */
+.bar-fill::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 90px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent);
+  filter: blur(4px);
+  animation: shine 1.6s linear infinite;
+}
+@keyframes fill   { from { width: 0%; }  to { width: 100%; } }
+@keyframes shine  { from { left: -100px; } to { left: 100%; } }
+
+/* درخشش کلی نوار (نفس‌کشیدن) */
+.bar::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 16px;
+  box-shadow: 0 0 24px rgba(160,80,255,.45);
+  animation: glowPulse 2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes glowPulse { 50% { box-shadow: 0 0 42px rgba(255,213,79,.55); } }
+
+/* متن راهنمای زیر نوار */
+.tip {
+  margin-top: 12px;
+  font-family: 'MedievalSharp', serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #cfd9ee;
+  text-align: center;
+  min-height: 44px;
+}
+.tip b { color: #ffd54f; }
+
+/* ---------- ۴) دکمه ورود (بعد از پایان لودینگ) ---------- */
+.enter {
+  display: block;
+  margin: 14px auto 0;
+  padding: 12px 46px;
+  font-family: 'Cinzel', serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: #1b1200;
+  background: linear-gradient(#ffe082, #ffb300);
+  border: 2px solid #fff3c4;
+  border-radius: 10px;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity .5s, transform .5s, filter .15s;
+  box-shadow: 0 8px 24px rgba(255,179,0,.45), inset 0 1px 0 rgba(255,255,255,.7);
+}
+.enter.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.enter:hover { filter: brightness(1.1); }
+.enter:active { transform: translateY(2px); }
+
+/* ورسیون بازی گوشه پایین */
+.version {
+  position: fixed;
+  left: 16px;
+  bottom: 12px;
+  z-index: 5;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: rgba(255,255,255,.45);
+}
+
+/* واکنش‌گرایی */
+@media (max-width: 560px) {
+  .logo { width: 150px; height: 64px; top: 16px; right: 16px; }
+  .title { top: 96px; }
+  .loader { bottom: 6vh; padding: 16px 16px 14px; }
+  .loading-text { font-size: 13px; letter-spacing: 2px; }
+  .tip { font-size: 12.5px; }
+}
+</style>
+</head>
+<body>
+
+<!-- پس‌زمینه زمستانی -->
+<div class="bg"></div>
+<div class="snow"></div>
+
+<!-- جعبه لوگو (بالا-راست) -->
+<div class="logo"></div>
+
+<!-- عنوان بازی -->
+<div class="title">
+  <h1>WINTER REALMS</h1>
+  <p>⚔ CLASH OF THE FROZEN CROWN ⚔</p>
+</div>
+
+<!-- کانتینر لودینگ (وسط پایین) -->
+<div class="loader">
+  <div class="loading-text">
+    <span>Loading...</span>
+    <span class="pct" id="pct">0%</span>
+  </div>
+
+  <div class="bar">
+    <div class="bar-fill" id="fill"></div>
+  </div>
+
+  <!-- راهنمای انگلیسی زیر نوار -->
+  <div class="tip" id="tip">Tip: Upgrade your Town Hall to unlock new buildings...</div>
+
+  <button class="enter" id="enter">ENTER GAME</button>
+</div>
+
+<div class="version">v1.0.0 — OFFLINE BUILD</div>
+
+<script>
+/* ============================================================
+   منطق صفحه لودینگ:
+   - درصد پیشرفت را با انیمیشن CSS همگام می‌کند
+   - نکات (Tips) را عوض می‌کند
+   - بعد از ۱۰۰٪ دکمه ورود را نمایش می‌دهد
+   ============================================================ */
+
+const fill = document.getElementById('fill');
+const pct  = document.getElementById('pct');
+const tip  = document.getElementById('tip');
+const enterBtn = document.getElementById('enter');
+
+/* نکات بازی (به انگلیسی) */
+const TIPS = [
+  'Tip: Upgrade your Town Hall to unlock new buildings...',
+  'Tip: Collect Gold and Elixir every few seconds to grow your base.',
+  'Tip: Build walls around your Town Hall to protect it.',
+  'Tip: A second Builder House lets you construct two buildings at once.',
+  'Tip: Gems are rare — spend them on Builders, not on speed-ups.',
+  'Tip: Upgrade your storages before your collectors overflow.'
+];
+
+let tipIndex = 0;
+let progress = 0;
+
+/* عوض کردن نکته هر ۲٫۲ ثانیه */
+const tipTimer = setInterval(() => {
+  tipIndex = (tipIndex + 1) % TIPS.length;
+  tip.style.opacity = 0;
+  setTimeout(() => {
+    tip.textContent = TIPS[tipIndex];
+    tip.style.opacity = 1;
+  }, 300);
+}, 2500);
+tip.style.transition = 'opacity .3s';
+
+/* همگام‌سازی درصد با انیمیشن CSS (۰ تا ۱۰۰ در ۳٫۴ ثانیه) */
+const DURATION = 3400;
+const start = performance.now();
+
+function updatePercent(now) {
+  const t = Math.min((now - start) / DURATION, 1);
+  /* همان منحنی ease انیمیشن fill تقریبی */
+  const eased = t < 0.5
+    ? 2 * t * t
+    : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  progress = Math.round(eased * 100);
+  pct.textContent = progress + '%';
+
+  if (t < 1) {
+    requestAnimationFrame(updatePercent);
+  } else {
+    pct.textContent = '100%';
+    finishLoading();
+  }
+}
+requestAnimationFrame(updatePercent);
+
+function finishLoading() {
+  clearInterval(tipTimer);
+  tip.innerHTML = '<b>Welcome, Chief!</b> Your base awaits in the frozen north.';
+  enterBtn.classList.add('show');
+}
+
+/* دکمه ورود (اتصال به بازی اصلی) */
+enterBtn.addEventListener('click', () => {
+  enterBtn.textContent = 'ENTERING...';
+  /* اینجا بازی اصلی را لود کنید، مثال: */
+  /* window.location.href = 'index.html'; */
+  setTimeout(() => {
+    alert('Entering the game! (connect this to your game screen)');
+    enterBtn.textContent = 'ENTER GAME';
+  }, 600);
+});
+</script>
+</body>
+</html>

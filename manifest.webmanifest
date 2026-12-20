@@ -1,0 +1,37 @@
+{
+    "id": "./",
+    "name": "بازیخانه — ۲۴ بازی کلاسیک",
+    "short_name": "بازیخانه",
+    "description": "مجموعه‌ای یکپارچه از ۲۴ بازی کلاسیک با گرافیک مدرن، حریف هوشمند، ذخیرهٔ خودکار و کار کامل بدون اینترنت.",
+    "lang": "fa",
+    "dir": "rtl",
+    "start_url": "./index.html",
+    "scope": "./",
+    "display": "standalone",
+    "display_override": ["standalone", "minimal-ui"],
+    "orientation": "any",
+    "background_color": "#05070f",
+    "theme_color": "#05070f",
+    "categories": ["games", "entertainment"],
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "icons/icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

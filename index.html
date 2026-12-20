@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#05070f">
+    <meta name="description" content="مجموعه‌ای یکپارچه از ۲۴ بازی کلاسیک با گرافیک مدرن، حریف هوشمند، ذخیرهٔ خودکار و کار کامل بدون اینترنت.">
+    <meta name="application-name" content="بازیخانه">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="بازیخانه">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="icon" type="image/x-icon" href="icons/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+    <title>بازیخانه — ۲۴ بازی</title>
+    <script>
+        (function () {
+            try {
+                var p = JSON.parse(localStorage.getItem("arena.prefs") || "{}") || {};
+                var root = document.documentElement;
+                root.dataset.theme = p.theme === "light" ? "light" : "dark";
+                if (p.colorblind) root.dataset.cb = "on";
+            } catch (e) { /* noop */ }
+        })();
+    </script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg-aurora" aria-hidden="true"></div>
+<canvas id="bgFx" class="bg-fx" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="app">
+
+    <header class="topbar">
+        <button id="backBtn" class="btn ghost hidden" type="button">→ بازگشت</button>
+        <div class="brand">
+            <span class="brand-logo">🎲</span>
+            <span>بازیخانه</span>
+        </div>
+        <button id="installBtn" class="icon-btn top-install hidden" type="button" aria-label="نصب برنامه" title="نصب بازیخانه روی دستگاه">
+            <span aria-hidden="true">📲</span>
+        </button>
+        <button id="profileBtn" class="icon-btn top-profile" type="button" aria-label="پروفایل من" title="پروفایل من" aria-controls="profile">
+            <span aria-hidden="true">👤</span>
+        </button>
+        <button id="settingsBtn" class="icon-btn top-settings" type="button" aria-label="تنظیمات" title="تنظیمات" aria-haspopup="dialog" aria-controls="settingsModal">
+            <span aria-hidden="true">⚙</span>
+        </button>
+        <div id="topStatus" class="top-status"></div>
+    </header>
+
+    <main>
+
+        <!-- ================= خانه ================= -->
+        <section id="home" class="screen active">
+            <div class="hero">
+                <span class="hero-badge"><i></i> ۲۴ بازی · ۱ تا ۴ نفره · سه سطح سختی</span>
+                <h1>یک بازی انتخاب کن</h1>
+                <p>مجموعه‌ای یکپارچه از بازی‌های کلاسیک، با گرافیک مدرن و حریف هوشمند</p>
+            </div>
+
+            <div class="home-toolbar">
+                <div class="home-search">
+                    <span class="home-search-icon" aria-hidden="true">🔍</span>
+                    <input id="gameSearch" class="home-search-input" type="search" inputmode="search"
+                           placeholder="جست‌وجوی بازی…" aria-label="جست‌وجوی بازی" autocomplete="off">
+                    <button id="gameSearchClear" class="home-search-clear hidden" type="button" aria-label="پاک کردن جست‌وجو" title="پاک کردن">✕</button>
+                </div>
+                <div class="home-filters" id="homeFilters" role="group" aria-label="دسته‌بندی بازی‌ها">
+                    <button class="filter-chip active" type="button" data-filter="all" aria-pressed="true">همه <span class="chip-count">۲۴</span></button>
+                    <button class="filter-chip" type="button" data-filter="think" aria-pressed="false">فکری <span class="chip-count"></span></button>
+                    <button class="filter-chip" type="button" data-filter="board" aria-pressed="false">تخته‌ای <span class="chip-count"></span></button>
+                    <button class="filter-chip" type="button" data-filter="speed" aria-pressed="false">سرعتی <span class="chip-count"></span></button>
+                    <button class="filter-chip" type="button" data-filter="puzzle" aria-pressed="false">معمایی <span class="chip-count"></span></button>
+                    <button class="filter-chip" type="button" data-filter="party" aria-pressed="false">دورهمی <span class="chip-count"></span></button>
+                </div>
+            </div>
+            <p class="home-tip">💡 با کلیک روی هر کارت، بازی با آخرین تنظیمات شروع می‌شود؛ ⚙ برای تغییر حالت و ♡ برای علاقه‌مندی‌هاست.</p>
+
+            <section class="home-section hidden" id="recentSection" aria-labelledby="recentTitle">
+                <div class="home-section-head">
+                    <h2 id="recentTitle">اخیراً بازی‌شده</h2>
+                    <button class="home-clear" type="button" id="recentClear">پاک کردن تاریخچه</button>
+                </div>
+                <div class="home-strip" id="recentStrip"></div>
+            </section>
+
+            <section class="home-section" id="favSection" aria-labelledby="favTitle">
+                <div class="home-section-head">
+                    <h2 id="favTitle">علاقه‌مندی‌ها <span class="home-count" id="favCount"></span></h2>
+                </div>
+                <div class="home-strip" id="favStrip"></div>
+                <p class="home-empty" id="favEmpty">هنوز بازی‌ای را نشان نکرده‌ای؛ روی ♡ هر کارت بزن تا اینجا ظاهر شود.</p>
+            </section>
+
+            <section class="home-section" id="allSection" aria-labelledby="gridTitle">
+                <div class="home-section-head">
+                    <h2 id="gridTitle">همهٔ بازی‌ها</h2>
+                    <span class="home-result-count" id="homeResultCount" aria-live="polite"></span>
+                </div>
+                <div class="game-grid" id="gameGrid">
+
+                    <article class="game-card" data-game="chess" data-cat="board">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع شطرنج با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">♟️</span>
+                            <span class="card-title">شطرنج</span>
+                            <span class="card-desc">نبرد مغزها روی ۶۴ خانه، با قلعه، آن‌پاسان و مات.</span>
+                            <span class="card-meta"><span class="card-tag">۱–۲ نفره</span><span class="card-tag card-tag-cat">تخته‌ای</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن شطرنج به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات شطرنج" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="guess" data-cat="think">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع حدس عدد با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">🎯</span>
+                            <span class="card-title">حدس عدد</span>
+                            <span class="card-desc">عدد مخفی را زودتر از حریف پیدا کن؛ مسابقه‌ای برای حدس زدن.</span>
+                            <span class="card-meta"><span class="card-tag">۱–۲ نفره</span><span class="card-tag card-tag-cat">فکری</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن حدس عدد به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات حدس عدد" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="snakes" data-cat="party">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع مار و پله با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">🐍</span>
+                            <span class="card-title">مار و پله</span>
+                            <span class="card-desc">تاس بریز، از پله‌ها بالا برو و از مارها فرار کن.</span>
+                            <span class="card-meta"><span class="card-tag">۱–۲ نفره</span><span class="card-tag card-tag-cat">دورهمی</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن مار و پله به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات مار و پله" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="bg" data-cat="board">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع تخته نرد با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">🎲</span>
+                            <span class="card-title">تخته نرد</span>
+                            <span class="card-desc">مهره‌ها را وارد کن، حریف را بزن و همه را بیرون ببر.</span>
+                            <span class="card-meta"><span class="card-tag">۱–۲ نفره</span><span class="card-tag card-tag-cat">تخته‌ای</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن تخته نرد به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات تخته نرد" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="war" data-cat="think">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع نبرد پادشاهان با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">⚔️</span>
+                            <span class="card-title">نبرد پادشاهان</span>
+                            <span class="card-desc">سه یگان را روی میدان حرکت بده و ارتش دشمن را نابود کن.</span>
+                            <span class="card-meta"><span class="card-tag">۱–۲ نفره</span><span class="card-tag card-tag-cat">فکری</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن نبرد پادشاهان به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات نبرد پادشاهان" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="darts" data-cat="speed">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع دارت ۵۰۱ با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">🎯</span>
+                            <span class="card-title">دارت</span>
+                            <span class="card-desc">نشانه بگیر و ۵۰۱ را دقیقاً به صفر برسان.</span>
+                            <span class="card-meta"><span class="card-tag">۱–۲ نفره</span><span class="card-tag card-tag-cat">سرعتی</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن دارت ۵۰۱ به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات دارت ۵۰۱" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="pong" data-cat="speed">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع پینگ پونگ با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">🏓</span>
+                            <span class="card-title">پینگ پونگ</span>
+                            <span class="card-desc">با راکت توپ را برگردان و اولین نفر به ۷ امتیاز برس.</span>
+                            <span class="card-meta"><span class="card-tag">۱–۲ نفره</span><span class="card-tag card-tag-cat">سرعتی</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن پینگ پونگ به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات پینگ پونگ" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="ttt" data-cat="board">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع دوز با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">❌</span>
+                            <span class="card-title">دوز</span>
+                            <span class="card-desc">سه تا در یک ردیف؛ ساده اما اعصاب‌خردکن.</span>
+                            <span class="card-meta"><span class="card-tag">۱–۲ نفره</span><span class="card-tag card-tag-cat">تخته‌ای</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن دوز به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات دوز" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="brick" data-cat="speed">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع آجرشکن با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">🧱</span>
+                            <span class="card-title">آجرشکن</span>
+                            <span class="card-desc">با توپ همه آجرها را بشکن و توپ را در زمین نگه دار.</span>
+                            <span class="card-meta"><span class="card-tag">تک‌نفره</span><span class="card-tag card-tag-cat">سرعتی</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن آجرشکن به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات آجرشکن" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="traffic" data-cat="puzzle">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع ترافیک با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">🚗</span>
+                            <span class="card-title">ترافیک</span>
+                            <span class="card-desc">خودروها را جابه‌جا کن و راه خودروی قرمز را به خروجی باز کن.</span>
+                            <span class="card-meta"><span class="card-tag">۱–۴ نفره</span><span class="card-tag card-tag-cat">معمایی</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن ترافیک به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات ترافیک" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="ludo" data-cat="party">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع لودو با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">🎲</span>
+                            <span class="card-title">لودو</span>
+                            <span class="card-desc">۴ مهره را با تاس به خانه برسان و مهره‌های حریف را بزن.</span>
+                            <span class="card-meta"><span class="card-tag">۱–۴ نفره</span><span class="card-tag card-tag-cat">دورهمی</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن لودو به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات لودو" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="dots" data-cat="board">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع دوز خط و خانه با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">🔲</span>
+                            <span class="card-title">دوز خط و خانه</span>
+                            <span class="card-desc">خط بکش، خانه بساز و بیشترین خانه را از آن خود کن.</span>
+                            <span class="card-meta"><span class="card-tag">۱–۴ نفره</span><span class="card-tag card-tag-cat">تخته‌ای</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن دوز خط و خانه به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات دوز خط و خانه" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="gravity" data-cat="speed">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع گریویتی ران با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">🚀</span>
+                            <span class="card-title">گریویتی ران</span>
+                            <span class="card-desc">گرانش را وارونه کن، از میان موانع بدو و اول به خط پایان برس.</span>
+                            <span class="card-meta"><span class="card-tag">۱–۴ نفره</span><span class="card-tag card-tag-cat">سرعتی</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن گریویتی ران به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات گریویتی ران" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="g2048" data-cat="puzzle">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع ۲۰۴۸ با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">🔢</span>
+                            <span class="card-title">۲۰۴۸</span>
+                            <span class="card-desc">خانه‌های هم‌عدد را ادغام کن، به ۲۰۴۸ برس و رکورد بزن.</span>
+                            <span class="card-meta"><span class="card-tag">تک‌نفره</span><span class="card-tag card-tag-cat">معمایی</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن ۲۰۴۸ به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات ۲۰۴۸" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="memory" data-cat="think">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع حافظهٔ تصویری با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">🧠</span>
+                            <span class="card-title">حافظهٔ تصویری</span>
+                            <span class="card-desc">کارت‌های ایموجی را برگردان و بیشترین جفت را پیدا کن.</span>
+                            <span class="card-meta"><span class="card-tag">۲–۴ نفره</span><span class="card-tag card-tag-cat">فکری</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن حافظهٔ تصویری به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات حافظهٔ تصویری" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="connect4" data-cat="board">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع کانکت ۴ با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">🔴</span>
+                            <span class="card-title">کانکت ۴</span>
+                            <span class="card-desc">مهره‌ها را بینداز و چهارتایی در یک ردیف بساز.</span>
+                            <span class="card-meta"><span class="card-tag">۱–۲ نفره</span><span class="card-tag card-tag-cat">تخته‌ای</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن کانکت ۴ به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات کانکت ۴" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="puzzle15" data-cat="puzzle">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع پازل ۱۵ با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">🧩</span>
+                            <span class="card-title">پازل ۱۵</span>
+                            <span class="card-desc">خانه‌ها را سر جایشان بنشان و زمان را شکست بده.</span>
+                            <span class="card-meta"><span class="card-tag">تک‌نفره</span><span class="card-tag card-tag-cat">معمایی</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن پازل ۱۵ به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات پازل ۱۵" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="rps" data-cat="party">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع سنگ کاغذ قیچی با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">✊</span>
+                            <span class="card-title">سنگ کاغذ قیچی</span>
+                            <span class="card-desc">بهترین از ۵؛ سریع، بامزه و مناسب دو نفره یا کامپیوتر.</span>
+                            <span class="card-meta"><span class="card-tag">۱–۲ نفره</span><span class="card-tag card-tag-cat">دورهمی</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن سنگ کاغذ قیچی به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات سنگ کاغذ قیچی" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="domino" data-cat="party">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع دومینو با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">🎴</span>
+                            <span class="card-title">دومینو</span>
+                            <span class="card-desc">سنگ‌ها را به هم وصل کن، دستت را خالی کن و زودتر از همه برنده شو.</span>
+                            <span class="card-meta"><span class="card-tag">۱–۴ نفره</span><span class="card-tag card-tag-cat">دورهمی</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن دومینو به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات دومینو" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="uno" data-cat="party">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع یونو با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">🃏</span>
+                            <span class="card-title">یونو</span>
+                            <span class="card-desc">کارت هم‌رنگ یا هم‌عدد بینداز، کارت‌های ویژه بازی کن و اول دستت را خالی کن.</span>
+                            <span class="card-meta"><span class="card-tag">۱–۴ نفره</span><span class="card-tag card-tag-cat">دورهمی</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن یونو به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات یونو" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="sudoku" data-cat="puzzle">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع سودوکو با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">🔢</span>
+                            <span class="card-title">سودوکو</span>
+                            <span class="card-desc">جدول ۹×۹ را با منطق پر کن؛ هر عدد فقط یک بار در هر سطر، ستون و مربع.</span>
+                            <span class="card-meta"><span class="card-tag">تک‌نفره</span><span class="card-tag card-tag-cat">معمایی</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن سودوکو به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات سودوکو" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="racing" data-cat="speed">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع مسابقهٔ سرعت با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">🏎️</span>
+                            <span class="card-title">مسابقهٔ سرعت</span>
+                            <span class="card-desc">در جادهٔ بی‌پایان ۷۵ ثانیه‌ای دورتر از همه بران؛ از ترافیک جا خالی بده و رقیب‌ها را جا بگذار.</span>
+                            <span class="card-meta"><span class="card-tag">۱–۲ نفره</span><span class="card-tag card-tag-cat">سرعتی</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن مسابقهٔ سرعت به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات مسابقهٔ سرعت" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="defense" data-cat="puzzle">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع برج بومرنگ با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">🪃</span>
+                            <span class="card-title">برج بومرنگ</span>
+                            <span class="card-desc">برج‌ها را کنار مسیر بچین و با بومرنگ‌های برگشتی جلوی موج دشمن را بگیر.</span>
+                            <span class="card-meta"><span class="card-tag">تک‌نفره</span><span class="card-tag card-tag-cat">معمایی</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن برج بومرنگ به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات برج بومرنگ" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="reaction" data-cat="party">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع واکنش برقی با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">⚡</span>
+                            <span class="card-title">واکنش برقی</span>
+                            <span class="card-desc">۴ بازیکن پشت یک صفحه؛ هر کس سریع‌تر کلید خودش را بزند یا کاشی‌اش را لمس کند امتیاز می‌گیرد.</span>
+                            <span class="card-meta"><span class="card-tag">۱–۴ نفره</span><span class="card-tag card-tag-cat">دورهمی</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن واکنش برقی به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات واکنش برقی" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                </div>
+                <div class="home-empty hidden" id="searchEmpty">
+                    <span>بازی‌ای با این مشخصات پیدا نشد.</span>
+                    <button class="btn ghost" type="button" id="searchReset">نمایش همهٔ بازی‌ها</button>
+                </div>
+            </section>
+
+            <section class="home-section" id="standaloneSection" aria-labelledby="standaloneTitle">
+                <div class="home-section-head">
+                    <h2 id="standaloneTitle">بازی‌های ویژهٔ بازیخانه</h2>
+                    <span class="home-result-count">۲ بازی تک‌فایلی</span>
+                </div>
+                <div class="extra-grid">
+                    <a class="extra-card" href="pinball-rush.html" style="--c:#2fd6e8; --c2:#8b7bff" aria-label="ورود به بازی پین‌بال راش — Pinball Rush">
+                        <span class="extra-glow" aria-hidden="true"></span>
+                        <span class="extra-emoji" aria-hidden="true">🕹️</span>
+                        <span class="extra-title">پین‌بال راش</span>
+                        <span class="extra-latin">Pinball Rush</span>
+                        <span class="extra-desc">پین‌بال نئونی با دو فلیپر، ضربه‌های فلزی و ضریب امتیاز تا ×۵.</span>
+                        <span class="extra-meta"><span class="extra-tag">تک‌نفره</span><span class="extra-tag">آرکید</span><span class="extra-go">بازی کن ←</span></span>
+                    </a>
+                    <a class="extra-card" href="block-merge.html" style="--c:#ff6ec7; --c2:#8b7bff" aria-label="ورود به بازی ادغام بلوک‌ها — Block Merge">
+                        <span class="extra-glow" aria-hidden="true"></span>
+                        <span class="extra-emoji" aria-hidden="true">🧩</span>
+                        <span class="extra-title">ادغام بلوک‌ها</span>
+                        <span class="extra-latin">Block Merge</span>
+                        <span class="extra-desc">بلوک‌های هم‌رنگ را بکش و ادغام کن تا جدول ۶×۶ پر نشده، رکورد بزنی.</span>
+                        <span class="extra-meta"><span class="extra-tag">تک‌نفره</span><span class="extra-tag">پازل</span><span class="extra-go">بازی کن ←</span></span>
+                    </a>
+                </div>
+            </section>
+        </section>
+
+        <!-- ================= پروفایل من ================= -->
+        <section id="profile" class="screen">
+            <div class="profile-head">
+                <div class="profile-intro">
+                    <span class="profile-eyebrow">👤 پروفایل من</span>
+                    <h2>کارنامهٔ بازی</h2>
+                    <p>بردها، رکوردها، بازی‌های اخیر و مدال‌هایت را یک‌جا ببین.</p>
+                </div>
+                <div class="profile-level-card">
+                    <span class="profile-level-icon" aria-hidden="true">🏅</span>
+                    <div class="profile-level-main">
+                        <div class="profile-level-top">
+                            <strong id="profileLevel">سطح ۱</strong>
+                            <span id="profileXp">۰ امتیاز</span>
+                        </div>
+                        <div class="profile-xp" id="profileXpBar" role="progressbar" aria-label="پیشرفت سطح" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                            <i id="profileXpFill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="profile-level-note" id="profileLevelNote"></p>
+
+            <div class="profile-summary" id="profileSummary" aria-label="خلاصهٔ آمار"></div>
+
+            <section class="profile-panel profile-week-panel" aria-labelledby="profileWeekTitle">
+                <div class="profile-panel-head">
+                    <h3 id="profileWeekTitle">فعالیت ۷ روز اخیر</h3>
+                    <span class="profile-count" id="profileWeekTotal"></span>
+                </div>
+                <div class="profile-week" id="profileWeek" role="img" aria-label="نمودار بازی‌های هفت روز اخیر"></div>
+            </section>
+
+            <div class="profile-columns">
+                <section class="profile-panel" aria-labelledby="profileMedalsTitle">
+                    <div class="profile-panel-head">
+                        <h3 id="profileMedalsTitle">مدال‌ها <span class="profile-count" id="profileMedalCount"></span></h3>
+                    </div>
+                    <div class="near-medals" id="profileNear" aria-label="مدال‌های نزدیک به باز شدن"></div>
+                    <div class="medal-grid" id="medalGrid"></div>
+                </section>
+
+                <section class="profile-panel" aria-labelledby="profileGamesTitle">
+                    <div class="profile-panel-head">
+                        <h3 id="profileGamesTitle">آمار بازی‌ها</h3>
+                    </div>
+                    <div class="profile-games" id="profileGames"></div>
+                </section>
+            </div>
+
+            <section class="profile-panel" aria-labelledby="profileHistoryTitle">
+                <div class="profile-panel-head">
+                    <h3 id="profileHistoryTitle">بازی‌های اخیر</h3>
+                    <span class="profile-count" id="profileHistoryCount"></span>
+                </div>
+                <div class="history-filters" id="historyFilters">
+                    <div class="seg history-outcome" id="historyOutcome" role="group" aria-label="فیلتر نتیجهٔ بازی">
+                        <button type="button" data-outcome="all" class="active" aria-pressed="true">همه</button>
+                        <button type="button" data-outcome="win" aria-pressed="false">برد</button>
+                        <button type="button" data-outcome="draw" aria-pressed="false">مساوی</button>
+                        <button type="button" data-outcome="loss" aria-pressed="false">باخت</button>
+                    </div>
+                    <select class="history-game-select" id="historyGame" aria-label="فیلتر تاریخچه بر اساس بازی">
+                        <option value="all">همهٔ بازی‌ها</option>
+                    </select>
+                </div>
+                <div class="profile-history" id="profileHistory"></div>
+            </section>
+
+            <div class="profile-foot">
+                <button class="btn ghost" type="button" id="profileReset">پاک کردن آمار</button>
+            </div>
+        </section>
+
+        <!-- ================= شطرنج ================= -->
+        <section id="game-chess" class="screen">
+            <div class="game-head">
+                <h2>شطرنج</h2>
+                <div class="game-actions">
+                    <button class="btn ghost" type="button" id="chessUndo">↩ بازگشت حرکت</button>
+                    <button class="btn" type="button" id="chessNew">بازی جدید</button>
+                </div>
+            </div>
+
+            <div class="chess-wrap">
+                <div class="chess-board" id="chessBoard" aria-label="صفحه شطرنج"></div>
+
+                <aside class="side-panel">
+                    <div class="turn-box" id="chessTurn">نوبت سفید</div>
+                    <div class="status-box" id="chessStatus">مهره‌ای را انتخاب کنید</div>
+
+                    <div class="mini-title">مهره‌های گرفته‌شده</div>
+                    <div class="captured" id="chessCaptured">—</div>
+
+                    <div class="mini-title">حرکت‌ها</div>
+                    <div class="move-list" id="chessMoves"></div>
+
+                    <p class="hint">پیاده هنگام رسیدن به خط آخر به‌طور خودکار به وزیر تبدیل می‌شود.</p>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= حدس عدد ================= -->
+        <section id="game-guess" class="screen">
+            <div class="panel narrow">
+                <div class="guess-icon">🎯</div>
+                <h2>حدس عدد</h2>
+                <p class="muted" id="guessIntro">عدد مخفی بین ۱ تا ۱۰۰ را زودتر از حریف پیدا کن!</p>
+
+                <form id="guessForm" class="guess-form">
+                    <input type="number" id="guessInput" min="1" max="100"
+                           placeholder="مثلاً ۴۲" autocomplete="off" required>
+                    <button type="submit" class="btn" id="guessSubmit">حدس بزن</button>
+                </form>
+
+                <div class="guess-msg" id="guessMsg" aria-live="polite"></div>
+                <div class="guess-meta" id="guessMeta"></div>
+
+                <div class="guess-stats">
+                    <div><span id="guessTries">۰</span><small>تلاش شما</small></div>
+                    <div><span id="guessCpu">—</span><small>تلاش حریف</small></div>
+                    <div><span id="guessBest">—</span><small>رکورد شما</small></div>
+                </div>
+
+                <div class="game-actions">
+                    <button class="btn ghost" type="button" id="guessNew">بازی جدید</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= مار و پله ================= -->
+        <section id="game-snakes" class="screen">
+            <div class="game-head">
+                <h2>مار و پله</h2>
+                <div class="game-actions">
+                    <button class="btn" type="button" id="snakesNew">بازی جدید</button>
+                </div>
+            </div>
+
+            <div class="snakes-wrap">
+                <div class="snakes-board" id="snakesBoard"></div>
+
+                <aside class="side-panel">
+                    <div class="dice-big" id="snakesDice">🎲</div>
+                    <button class="btn wide" type="button" id="snakesRoll">تاس بریز</button>
+                    <div class="turn-box" id="snakesTurn">نوبت شما</div>
+
+                    <div class="player-row" id="snakesP1">
+                        <span class="dot dot-blue"></span>
+                        <span class="grow" id="snakesP1Name">شما</span>
+                        <strong id="snakesP1Pos">شروع</strong>
+                    </div>
+                    <div class="player-row" id="snakesP2">
+                        <span class="dot dot-red"></span>
+                        <span class="grow" id="snakesP2Name">کامپیوتر</span>
+                        <strong id="snakesP2Pos">شروع</strong>
+                    </div>
+
+                    <div class="log" id="snakesLog"></div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= تخته نرد ================= -->
+        <section id="game-bg" class="screen">
+            <div class="game-head">
+                <h2>تخته نرد</h2>
+                <div class="game-actions">
+                    <button class="btn" type="button" id="bgNew">بازی جدید</button>
+                </div>
+            </div>
+
+            <div class="bg-wrap">
+                <div class="bg-board" id="bgBoard"></div>
+
+                <aside class="side-panel">
+                    <div class="turn-box" id="bgTurn">نوبت سفید</div>
+                    <div class="dice-row" id="bgDice"></div>
+                    <button class="btn wide" type="button" id="bgRoll">تاس بریز</button>
+                    <button class="btn wide ghost" type="button" id="bgOffBtn" disabled>خروج مهره</button>
+                    <div class="status-box" id="bgStatus">برای شروع تاس بریزید</div>
+
+                    <div class="bar-info">
+                        <div>روی میله: <b id="bgBarW">۰</b> سفید</div>
+                        <div>روی میله: <b id="bgBarB">۰</b> سیاه</div>
+                    </div>
+                    <div class="off-info">
+                        <div>بیرون‌رفته سفید: <b id="bgOffW">۰</b>/۱۵</div>
+                        <div>بیرون‌رفته سیاه: <b id="bgOffB">۰</b>/۱۵</div>
+                    </div>
+
+                    <div class="log" id="bgLog"></div>
+                    <p class="hint">سفید از خانه ۲۴ به سمت ۱ می‌رود و سیاه برعکس.</p>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= نبرد پادشاهان ================= -->
+        <section id="game-war" class="screen">
+            <div class="game-head">
+                <h2>نبرد پادشاهان</h2>
+                <div class="game-actions">
+                    <button class="btn" type="button" id="warNew">نبرد جدید</button>
+                </div>
+            </div>
+
+            <div class="war-wrap">
+                <div class="war-grid" id="warGrid"></div>
+
+                <aside class="side-panel">
+                    <div class="turn-box" id="warTurn">نوبت شما</div>
+                    <div class="status-box" id="warStatus">یک یگان را انتخاب کنید</div>
+
+                    <div class="mini-title" id="warUnitsTitle">یگان‌های شما</div>
+                    <div id="warUnits" class="unit-list"></div>
+
+                    <button class="btn wide" type="button" id="warEnd">پایان نوبت</button>
+
+                    <div class="mini-title">رویدادها</div>
+                    <div class="log" id="warLog"></div>
+                </aside>
+            </div>
+
+            <div class="overlay hidden" id="warOverlay">
+                <div class="overlay-box">
+                    <div class="overlay-icon" id="warOverIcon">🏆</div>
+                    <h3 id="warOverTitle">پیروز شدی!</h3>
+                    <p id="warOverText"></p>
+                    <button class="btn" type="button" id="warAgain">نبرد دوباره</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= دارت ================= -->
+        <section id="game-darts" class="screen">
+            <div class="game-head">
+                <h2>دارت ۵۰۱</h2>
+                <div class="game-actions">
+                    <button class="btn" type="button" id="dartsNew">بازی جدید</button>
+                </div>
+            </div>
+
+            <div class="darts-wrap">
+                <canvas id="dartsCanvas" class="darts-canvas" width="640" height="640"></canvas>
+
+                <aside class="side-panel">
+                    <div class="turn-box" id="dartsTurn">نوبت شما</div>
+                    <div class="score-row"><span id="dartsP1Name">شما</span><strong id="dartsS1">۵۰۱</strong></div>
+                    <div class="score-row"><span id="dartsP2Name">کامپیوتر</span><strong id="dartsS2">۵۰۱</strong></div>
+                    <div class="status-box" id="dartsStatus">روی تخته کلیک کن</div>
+                    <div class="darts-left" id="dartsLeft">دارت‌های این نوبت: ۳</div>
+
+                    <div class="mini-title">آخرین پرتاب‌ها</div>
+                    <div class="log" id="dartsLog"></div>
+                    <p class="hint">دقیقاً به صفر برس؛ امتیاز منفی باعث سوختن نوبت می‌شود.</p>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= پینگ پونگ ================= -->
+        <section id="game-pong" class="screen">
+            <div class="game-head">
+                <h2>پینگ پونگ</h2>
+                <div class="game-actions">
+                    <button class="btn" type="button" id="pongNew">بازی جدید</button>
+                </div>
+            </div>
+
+            <div class="pong-wrap">
+                <canvas id="pongCanvas" class="pong-canvas" width="800" height="480"></canvas>
+
+                <aside class="side-panel">
+                    <div class="turn-box" id="pongStatus">آماده‌ای؟</div>
+                    <div class="pong-score"><span id="pongS1">۰</span><b>:</b><span id="pongS2">۰</span></div>
+                    <div class="mini-title">کنترل</div>
+                    <p class="hint" id="pongHint">موس یا کلیدهای W و S برای حرکت راکت شما.</p>
+                    <button class="btn wide" type="button" id="pongStart">شروع / توقف</button>
+                    <div class="log" id="pongLog"></div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= دوز ================= -->
+        <section id="game-ttt" class="screen">
+            <div class="game-head">
+                <h2>دوز</h2>
+                <div class="game-actions">
+                    <button class="btn ghost" type="button" id="tttReset">صفر کردن امتیاز</button>
+                    <button class="btn" type="button" id="tttNew">دور جدید</button>
+                </div>
+            </div>
+
+            <div class="ttt-wrap">
+                <div class="ttt-board" id="tttBoard"></div>
+
+                <aside class="side-panel">
+                    <div class="turn-box" id="tttTurn">نوبت X</div>
+                    <div class="status-box" id="tttStatus"></div>
+                    <div class="score-row"><span id="tttP1Name">بازیکن X</span><strong id="tttScoreX">۰</strong></div>
+                    <div class="score-row"><span id="tttP2Name">بازیکن O</span><strong id="tttScoreO">۰</strong></div>
+                    <div class="log" id="tttLog"></div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= آجرشکن ================= -->
+        <section id="game-brick" class="screen">
+            <div class="game-head">
+                <h2>آجرشکن</h2>
+                <div class="game-actions">
+                    <button class="btn" type="button" id="brickNew">بازی جدید</button>
+                </div>
+            </div>
+
+            <div class="pong-wrap">
+                <canvas id="brickCanvas" class="brick-canvas" width="720" height="480"></canvas>
+
+                <aside class="side-panel">
+                    <div class="turn-box" id="brickStatus">برای شروع کلیک کن</div>
+                    <div class="score-row"><span>امتیاز</span><strong id="brickScore">۰</strong></div>
+                    <div class="score-row"><span>جان</span><strong id="brickLives">۳</strong></div>
+                    <div class="score-row"><span>آجر باقی‌مانده</span><strong id="brickLeft">۰</strong></div>
+                    <button class="btn wide" type="button" id="brickStart">شروع / توقف</button>
+                    <p class="hint">موس یا کلیدهای ← → راکت را حرکت می‌دهد.</p>
+                    <div class="log" id="brickLog"></div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= ترافیک ================= -->
+        <section id="game-traffic" class="screen">
+            <div class="game-head">
+                <h2>ترافیک</h2>
+                <div class="game-actions">
+                    <button class="btn ghost" type="button" id="trafficNew">بازی جدید</button>
+                </div>
+            </div>
+
+            <div class="traffic-wrap">
+                <div class="traffic-stage">
+                    <div class="traffic-board" id="trafficBoard"></div>
+                    <div class="traffic-exit">
+                        <span>خروجی</span>
+                        <span class="exit-arrow">→</span>
+                    </div>
+                </div>
+
+                <aside class="side-panel">
+                    <div class="turn-box" id="trafficTurn">نوبت بازیکن ۱</div>
+                    <div class="status-box" id="trafficStatus">یک خودرو را انتخاب کن</div>
+                    <div class="mini-title">بازیکن‌ها</div>
+                    <div id="trafficPlayers" class="players-list"></div>
+                    <p class="hint">خودرو را انتخاب کن و روی خانهٔ خالی مجاور کلیک کن. کسی که خودروی قرمز را به خروجی برساند برنده است.</p>
+                    <div class="log" id="trafficLog"></div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= لودو ================= -->
+        <section id="game-ludo" class="screen">
+            <div class="game-head">
+                <h2>لودو</h2>
+                <div class="game-actions">
+                    <button class="btn ghost" type="button" id="ludoNew">بازی جدید</button>
+                </div>
+            </div>
+
+            <div class="ludo-wrap">
+                <div class="ludo-stage">
+                    <canvas id="ludoCanvas" class="ludo-canvas" width="760" height="760"></canvas>
+                </div>
+
+                <aside class="side-panel">
+                    <div class="turn-box" id="ludoTurn">نوبت شما</div>
+                    <div class="dice-row">
+                        <button class="btn dice-btn" type="button" id="ludoRoll">🎲 ریختن تاس</button>
+                        <span class="dice-face" id="ludoDice">🎲</span>
+                    </div>
+                    <div class="status-box" id="ludoStatus">برای شروع تاس بریز</div>
+                    <div class="mini-title">بازیکن‌ها</div>
+                    <div id="ludoPlayers" class="players-list"></div>
+                    <div class="log" id="ludoLog"></div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= دوز خط و خانه ================= -->
+        <section id="game-dots" class="screen">
+            <div class="game-head">
+                <h2>دوز خط و خانه</h2>
+                <div class="game-actions">
+                    <button class="btn ghost" type="button" id="dotsNew">بازی جدید</button>
+                </div>
+            </div>
+
+            <div class="dots-wrap">
+                <div class="dots-stage">
+                    <div class="dots-board" id="dotsBoard"></div>
+                </div>
+
+                <aside class="side-panel">
+                    <div class="turn-box" id="dotsTurn">نوبت بازیکن ۱</div>
+                    <div class="status-box" id="dotsStatus">یک خط بکش</div>
+                    <div class="mini-title">امتیازها</div>
+                    <div id="dotsScores" class="players-list"></div>
+                    <p class="hint">با هر خط، اگر خانه‌ای کامل شود امتیاز می‌گیری و دوباره بازی می‌کنی.</p>
+                    <div class="log" id="dotsLog"></div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= گریویتی ران ================= -->
+        <section id="game-gravity" class="screen">
+            <div class="game-head">
+                <h2>گریویتی ران</h2>
+                <div class="game-actions">
+                    <button class="btn" type="button" id="gravityStart">شروع مسابقه</button>
+                    <button class="btn ghost" type="button" id="gravityNew">بازی جدید</button>
+                </div>
+            </div>
+
+            <div class="gravity-wrap">
+                <div class="gravity-stage">
+                    <canvas id="gravityCanvas" class="gravity-canvas" width="960" height="540"
+                        aria-label="پیست مسابقه گریویتی ران"></canvas>
+                    <div class="gravity-legend">
+                        <span><kbd>Space</kbd> وارونگی گرانش</span>
+                        <span><kbd>P</kbd> توقف</span>
+                        <span>کلیک روی پیست هم کار می‌کند</span>
+                    </div>
+                </div>
+
+                <aside class="side-panel">
+                    <div class="turn-box" id="gravityTurn">آمادهٔ شروع</div>
+                    <div class="status-box" id="gravityStatus">برای شروع، «شروع مسابقه» را بزن</div>
+
+                    <div class="mini-title">بازیکن‌ها</div>
+                    <div class="gravity-players" id="gravityPlayers"></div>
+
+                    <div class="mini-title">کنترل بازیکن‌ها</div>
+                    <div class="gravity-keys" id="gravityKeys"></div>
+
+                    <div class="best-line">
+                        <span>بهترین رکورد</span>
+                        <strong id="gravityBest">—</strong>
+                    </div>
+
+                    <p class="hint">
+                        با هر بار زدن دکمه، گرانش برعکس می‌شود: از کف به سقف و از سقف به کف.
+                        از خارها دور بمان؛ برخورد سرعتت را کم می‌کند.
+                    </p>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= ۲۰۴۸ ================= -->
+        <section id="game-g2048" class="screen">
+            <div class="game-head">
+                <h2>۲۰۴۸</h2>
+                <div class="game-actions">
+                    <button class="btn ghost" type="button" id="g2048Undo">↩ حرکت قبل</button>
+                    <button class="btn" type="button" id="g2048New">بازی جدید</button>
+                </div>
+            </div>
+
+            <div class="game-hud" role="group" aria-label="وضعیت بازی">
+                <div class="hud-turn" aria-live="polite" aria-atomic="true"><strong id="g2048Turn">هدف: خانهٔ ۲۰۴۸</strong></div>
+                <div class="hud-stats">
+                    <div class="hud-stat"><span>امتیاز</span><strong id="g2048Score" aria-live="polite">۰</strong></div>
+                    <div class="hud-stat"><span>رکورد</span><strong id="g2048Best">۰</strong></div>
+                    <div class="hud-stat"><span>بزرگ‌ترین خانه</span><strong id="g2048BestTile">—</strong></div>
+                    <div class="hud-stat"><span>حرکت‌ها</span><strong id="g2048Moves">۰</strong></div>
+                </div>
+            </div>
+
+            <div class="g2048-wrap">
+                <div class="g2048-stage">
+                    <div class="g2048-board" id="g2048Board" tabindex="0" aria-label="تختهٔ بازی ۲۰۴۸">
+                        <div class="g2048-grid" id="g2048Grid"></div>
+                        <div class="g2048-tiles" id="g2048Tiles"></div>
+                        <div class="g2048-gain" id="g2048Gain" aria-hidden="true"></div>
+                    </div>
+
+                    <div class="g2048-pad" role="group" aria-label="کنترل حرکت">
+                        <button class="left" type="button" data-dir="left" aria-label="چپ">◀</button>
+                        <button class="up" type="button" data-dir="up" aria-label="بالا">▲</button>
+                        <button class="down" type="button" data-dir="down" aria-label="پایین">▼</button>
+                        <button class="right" type="button" data-dir="right" aria-label="راست">▶</button>
+                    </div>
+                </div>
+
+                <aside class="side-panel">
+                    <div class="status-box" id="g2048Status">با کلیدهای جهت‌دار حرکت بده</div>
+                    <details class="log-details">
+                        <summary>رویدادها</summary>
+                        <div class="log" id="g2048Log"></div>
+                    </details>
+                    <p class="hint">با کلیدهای جهت‌دار، دکمه‌های زیر تخته یا کشیدن انگشت روی تخته حرکت کن. خانه‌های هم‌عدد در هم ادغام می‌شوند.</p>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= حافظهٔ تصویری ================= -->
+        <section id="game-memory" class="screen">
+            <div class="game-head">
+                <h2>حافظهٔ تصویری</h2>
+                <div class="game-actions">
+                    <button class="btn" type="button" id="memoryNew">بازی جدید</button>
+                </div>
+            </div>
+
+            <div class="game-hud" role="group" aria-label="وضعیت بازی">
+                <div class="hud-turn" aria-live="polite" aria-atomic="true"><strong id="memoryTurn">نوبت بازیکن ۱</strong></div>
+                <div class="players-list hud-players" id="memoryScores" aria-label="امتیاز جفت‌ها" aria-live="polite"></div>
+            </div>
+
+            <div class="memory-wrap">
+                <div class="memory-stage">
+                    <div class="memory-board" id="memoryBoard" aria-label="کارت‌های حافظه"></div>
+                </div>
+
+                <aside class="side-panel">
+                    <div class="status-box" id="memoryStatus">دو کارت را برگردان و جفت پیدا کن</div>
+                    <details class="log-details">
+                        <summary>رویدادها</summary>
+                        <div class="log" id="memoryLog"></div>
+                    </details>
+                    <p class="hint">هر بار دو کارت را برگردان؛ اگر جفت بودند امتیاز بگیر و دوباره بازی کن، وگرنه نوبت به بازیکن بعدی می‌رسد.</p>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= کانکت ۴ ================= -->
+        <section id="game-connect4" class="screen">
+            <div class="game-head">
+                <h2>کانکت ۴</h2>
+                <div class="game-actions">
+                    <button class="btn ghost" type="button" id="connect4Reset">صفر کردن امتیاز</button>
+                    <button class="btn" type="button" id="connect4New">دور جدید</button>
+                </div>
+            </div>
+
+            <div class="game-hud" role="group" aria-label="وضعیت بازی">
+                <div class="hud-turn" aria-live="polite" aria-atomic="true"><strong id="connect4Turn">نوبت شما (قرمز)</strong></div>
+                <div class="hud-stats">
+                    <div class="hud-stat"><span id="connect4P1Name">شما (قرمز)</span><strong id="connect4Score1" aria-live="polite">۰</strong></div>
+                    <div class="hud-stat"><span id="connect4P2Name">کامپیوتر (زرد)</span><strong id="connect4Score2" aria-live="polite">۰</strong></div>
+                </div>
+            </div>
+
+            <div class="connect4-wrap">
+                <div class="connect4-stage">
+                    <div class="connect4-board" id="connect4Board" aria-label="تختهٔ کانکت ۴"></div>
+                </div>
+
+                <aside class="side-panel">
+                    <div class="status-box" id="connect4Status">یک ستون را انتخاب کن</div>
+                    <details class="log-details">
+                        <summary>رویدادها</summary>
+                        <div class="log" id="connect4Log"></div>
+                    </details>
+                    <p class="hint">روی یک ستون کلیک کن تا مهره از بالا بیفتد؛ چهار مهرهٔ هم‌رنگ در یک ردیف افقی، عمودی یا مورب برنده است.</p>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= پازل ۱۵ ================= -->
+        <section id="game-puzzle15" class="screen">
+            <div class="game-head">
+                <h2>پازل ۱۵</h2>
+                <div class="game-actions">
+                    <button class="btn" type="button" id="puzzle15New">بازی جدید</button>
+                </div>
+            </div>
+
+            <div class="game-hud" role="group" aria-label="وضعیت بازی">
+                <div class="hud-turn" aria-live="polite" aria-atomic="true"><strong id="puzzle15Turn">پازل ۱۵ — ۴×۴</strong></div>
+                <div class="hud-stats">
+                    <div class="hud-stat"><span>زمان</span><strong id="puzzle15Time" class="p15-time">۰۰:۰۰</strong></div>
+                    <div class="hud-stat"><span>حرکت‌ها</span><strong id="puzzle15Moves" aria-live="polite">۰</strong></div>
+                    <div class="hud-stat"><span>بهترین زمان</span><strong id="puzzle15BestTime">—</strong></div>
+                    <div class="hud-stat"><span>کمترین حرکت</span><strong id="puzzle15BestMoves">—</strong></div>
+                </div>
+            </div>
+
+            <div class="puzzle15-wrap">
+                <div class="puzzle15-stage">
+                    <div class="puzzle15-board" id="puzzle15Board" tabindex="0" aria-label="پازل اسلایدی">
+                        <div class="puzzle15-slots" id="puzzle15Slots"></div>
+                        <div class="puzzle15-tiles" id="puzzle15Tiles"></div>
+                    </div>
+                </div>
+
+                <aside class="side-panel">
+                    <div class="status-box" id="puzzle15Status">یک خانهٔ کنار جای خالی را انتخاب کن</div>
+                    <details class="log-details">
+                        <summary>رویدادها</summary>
+                        <div class="log" id="puzzle15Log"></div>
+                    </details>
+                    <p class="hint">خانه‌های کنار جای خالی را کلیک کن یا با کلیدهای جهت‌دار جابه‌جا کن. زمان با اولین حرکت شروع می‌شود.</p>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= سنگ کاغذ قیچی ================= -->
+        <section id="game-rps" class="screen">
+            <div class="game-head">
+                <h2>سنگ کاغذ قیچی</h2>
+                <div class="game-actions">
+                    <button class="btn" type="button" id="rpsNew">بازی جدید</button>
+                </div>
+            </div>
+
+            <div class="game-hud" role="group" aria-label="وضعیت بازی">
+                <div class="hud-turn" aria-live="polite" aria-atomic="true"><strong id="rpsTurn">نوبت شما</strong></div>
+                <div class="hud-stats">
+                    <div class="hud-stat"><span>بهترین از ۵</span><strong id="rpsMeta" aria-live="polite">دور ۱</strong></div>
+                </div>
+            </div>
+
+            <div class="rps-wrap">
+                <div class="rps-main">
+                    <div class="rps-arena" id="rpsArena">
+                        <div class="rps-player p1" id="rpsCard1">
+                            <span class="rps-name" id="rpsName1">شما</span>
+                            <div class="rps-choice" id="rpsChoice1">❔</div>
+                            <div class="rps-dots" id="rpsDots1"></div>
+                            <span class="rps-sub" id="rpsWins1">۰ برد</span>
+                        </div>
+
+                        <div class="rps-mid">
+                            <div class="rps-vs">VS</div>
+                            <div class="rps-round">بهترین از ۵</div>
+                        </div>
+
+                        <div class="rps-player p2" id="rpsCard2">
+                            <span class="rps-name" id="rpsName2">کامپیوتر</span>
+                            <div class="rps-choice" id="rpsChoice2">❔</div>
+                            <div class="rps-dots" id="rpsDots2"></div>
+                            <span class="rps-sub" id="rpsWins2">۰ برد</span>
+                        </div>
+                    </div>
+
+                    <div class="rps-controls" id="rpsControls" aria-label="انتخاب حرکت">
+                        <button class="rps-btn" type="button" data-move="rock">
+                            <span class="rps-emoji">🪨</span><span>سنگ</span>
+                        </button>
+                        <button class="rps-btn" type="button" data-move="paper">
+                            <span class="rps-emoji">📄</span><span>کاغذ</span>
+                        </button>
+                        <button class="rps-btn" type="button" data-move="scissors">
+                            <span class="rps-emoji">✂️</span><span>قیچی</span>
+                        </button>
+                    </div>
+                </div>
+
+                <aside class="side-panel">
+                    <div class="status-box" id="rpsStatus">یکی از سنگ، کاغذ یا قیچی را انتخاب کن!</div>
+                    <details class="log-details">
+                        <summary>رویدادها</summary>
+                        <div class="log" id="rpsLog"></div>
+                    </details>
+                    <p class="hint">سنگ قیچی را می‌شکند، قیچی کاغذ را می‌بُرد و کاغذ سنگ را می‌پوشاند. اولین نفر به ۳ برد می‌رسد.</p>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= دومینو ================= -->
+        <section id="game-domino" class="screen">
+            <div class="game-head">
+                <h2>دومینو</h2>
+                <div class="game-actions">
+                    <button class="btn" type="button" id="dominoNew">دست جدید</button>
+                </div>
+            </div>
+
+            <div class="domino-wrap">
+                <div class="domino-main">
+                    <div class="domino-opponents" id="dominoOpponents"></div>
+                    <div class="domino-board" id="dominoBoard" aria-label="زمین بازی دومینو">
+                        <div class="domino-chain" id="dominoChain"></div>
+                    </div>
+                    <div class="domino-turnbar">
+                        <div class="turn-box" id="dominoTurn">نوبت شما</div>
+                        <div class="status-box" id="dominoStatus">سنگ‌هایت را ببین و یکی را بازی کن</div>
+                    </div>
+                    <div class="domino-hand-wrap">
+                        <div class="mini-title" id="dominoHandTitle">سنگ‌های تو <span class="domino-count" id="dominoHandCount"></span></div>
+                        <div class="domino-hand" id="dominoHand" aria-label="سنگ‌های دست بازیکن"></div>
+                    </div>
+                </div>
+
+                <aside class="side-panel">
+                    <div class="domino-actions">
+                        <button class="btn" type="button" id="dominoDraw">🃏 برداشتن از انبار</button>
+                        <button class="btn ghost" type="button" id="dominoPass">پاس</button>
+                    </div>
+                    <div class="best-line"><span>سنگ‌های انبار</span><strong id="dominoBoneyard">۰</strong></div>
+                    <div class="mini-title">امتیازها</div>
+                    <div id="dominoScores" class="players-list"></div>
+                    <details class="log-details" open>
+                        <summary>رویدادها</summary>
+                        <div class="log" id="dominoLog"></div>
+                    </details>
+                    <p class="hint">سنگ‌ها را طوری به دو سر زنجیره وصل کن که عدد دو سرش با عدد باز زنجیره یکی باشد. اگر سنگ مناسب نداری از انبار بردار.</p>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= یونو ================= -->
+        <section id="game-uno" class="screen">
+            <div class="game-head">
+                <h2>یونو</h2>
+                <div class="game-actions">
+                    <button class="btn" type="button" id="unoNew">دست جدید</button>
+                </div>
+            </div>
+
+            <div class="uno-wrap">
+                <div class="uno-main">
+                    <div class="uno-opponents" id="unoOpponents"></div>
+                    <div class="uno-table">
+                        <div class="uno-table-info">
+                            <div class="turn-box" id="unoTurn">نوبت شما</div>
+                            <div class="status-box" id="unoStatus">یک کارت هم‌رنگ یا هم‌عدد بازی کن</div>
+                        </div>
+                        <div class="uno-piles">
+                            <div class="uno-pile">
+                                <span class="uno-pile-label">کارت رو</span>
+                                <div class="uno-discard" id="unoDiscard"></div>
+                            </div>
+                            <div class="uno-pile">
+                                <span class="uno-pile-label">کارت‌ها <b id="unoDrawCount">۰</b></span>
+                                <button class="uno-deck" type="button" id="unoDrawPile" aria-label="برداشتن کارت از دسته">
+                                    <span>🂠</span>
+                                </button>
+                            </div>
+                            <div class="uno-direction" id="unoDirection" aria-live="polite">جهت: ↻</div>
+                        </div>
+                    </div>
+                    <div class="uno-hand-wrap">
+                        <div class="mini-title" id="unoHandTitle">کارت‌های تو <span class="uno-count" id="unoHandCount"></span></div>
+                        <div class="uno-hand" id="unoHand" aria-label="کارت‌های دست بازیکن"></div>
+                    </div>
+                </div>
+
+                <aside class="side-panel">
+                    <button class="btn ghost wide" type="button" id="unoPass" disabled>پاس دادن</button>
+                    <div class="mini-title">بازیکن‌ها</div>
+                    <div id="unoPlayers" class="players-list"></div>
+                    <details class="log-details" open>
+                        <summary>رویدادها</summary>
+                        <div class="log" id="unoLog"></div>
+                    </details>
+                    <p class="hint">کارت هم‌رنگ یا هم‌عدد با کارت رو بازی کن. کارت‌های سیاه (ویژه) را هر وقت نوبتت بود می‌توانی بازی کنی و رنگ بعدی را انتخاب کنی.</p>
+                    <div class="uno-color-picker hidden" id="unoColorPicker" role="group" aria-label="انتخاب رنگ">
+                        <span>رنگ بعدی را انتخاب کن:</span>
+                        <button type="button" class="uno-color-btn red" data-color="red" aria-label="قرمز"></button>
+                        <button type="button" class="uno-color-btn yellow" data-color="yellow" aria-label="زرد"></button>
+                        <button type="button" class="uno-color-btn green" data-color="green" aria-label="سبز"></button>
+                        <button type="button" class="uno-color-btn blue" data-color="blue" aria-label="آبی"></button>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= سودوکو ================= -->
+        <section id="game-sudoku" class="screen">
+            <div class="game-head">
+                <h2>سودوکو</h2>
+                <div class="game-actions">
+                    <button class="btn" type="button" id="sudokuNew">جدول جدید</button>
+                </div>
+            </div>
+
+            <div class="sudoku-wrap">
+                <div class="sudoku-main">
+                    <div class="sudoku-board" id="sudokuBoard" role="grid" aria-label="جدول سودوکو"></div>
+                    <div class="sudoku-pad" id="sudokuPad" role="group" aria-label="اعداد">
+                        <button type="button" data-num="1">۱</button>
+                        <button type="button" data-num="2">۲</button>
+                        <button type="button" data-num="3">۳</button>
+                        <button type="button" data-num="4">۴</button>
+                        <button type="button" data-num="5">۵</button>
+                        <button type="button" data-num="6">۶</button>
+                        <button type="button" data-num="7">۷</button>
+                        <button type="button" data-num="8">۸</button>
+                        <button type="button" data-num="9">۹</button>
+                        <button type="button" class="erase" data-num="0" aria-label="پاک کردن">⌫</button>
+                    </div>
+                </div>
+
+                <aside class="side-panel">
+                    <div class="sudoku-stats">
+                        <div class="best-line"><span>زمان</span><strong id="sudokuTime">۰۰:۰۰</strong></div>
+                        <div class="best-line"><span>اشتباه‌ها</span><strong id="sudokuMistakes">۰</strong></div>
+                        <div class="best-line"><span>بهترین زمان</span><strong id="sudokuBest">—</strong></div>
+                    </div>
+                    <div class="turn-box" id="sudokuTurn">سودوکو — متوسط</div>
+                    <div class="status-box" id="sudokuStatus">یک خانه را انتخاب کن و عدد بگذار</div>
+                    <div class="sudoku-actions">
+                        <button class="btn ghost" type="button" id="sudokuHint">💡 راهنما</button>
+                        <button class="btn ghost" type="button" id="sudokuCheck">✓ بررسی</button>
+                        <button class="btn ghost" type="button" id="sudokuSolve">حل کردن</button>
+                    </div>
+                    <p class="hint">هر عدد از ۱ تا ۹ باید در هر سطر، هر ستون و هر مربع ۳×۳ فقط یک بار بیاید. با صفحه‌کلید هم می‌توانی عدد وارد کنی.</p>
+                    <div class="log" id="sudokuLog"></div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= مسابقهٔ سرعت ================= -->
+        <section id="game-racing" class="screen">
+            <div class="game-head">
+                <h2>مسابقهٔ سرعت</h2>
+                <div class="game-actions">
+                    <button class="btn" type="button" id="racingStart">شروع مسابقه</button>
+                    <button class="btn ghost" type="button" id="racingNew">مسابقهٔ جدید</button>
+                </div>
+            </div>
+
+            <div class="racing-wrap">
+                <div class="racing-stage">
+                    <div class="racing-view">
+                        <canvas id="racingCanvas" class="racing-canvas" width="960" height="540" aria-label="پیست مسابقهٔ سرعت"></canvas>
+                        <div class="racing-touch" id="racingTouch" aria-label="فرمان لمسی">
+                            <button class="racing-tbtn" id="racingLeft" type="button" aria-label="فرمان به چپ">◀</button>
+                            <button class="racing-tbtn" id="racingRight" type="button" aria-label="فرمان به راست">▶</button>
+                        </div>
+                    </div>
+                    <div class="racing-keys">
+                        <span><kbd>←</kbd> <kbd>→</kbd> فرمان</span>
+                        <span><kbd>P</kbd> توقف</span>
+                        <span>بازیکن ۲: <kbd>A</kbd> <kbd>D</kbd></span>
+                    </div>
+                </div>
+
+                <aside class="side-panel">
+                    <div class="turn-box" id="racingTurn">آمادهٔ شروع</div>
+                    <div class="status-box" id="racingStatus">برای شروع، «شروع مسابقه» را بزن</div>
+                    <div class="racing-hud">
+                        <div class="best-line"><span>زمان باقی‌مانده</span><strong id="racingTime">۱:۱۵.۰</strong></div>
+                        <div class="best-line"><span>مسافت</span><strong id="racingDistance">۰ متر</strong></div>
+                        <div class="best-line"><span>سرعت</span><strong id="racingSpeed">۰</strong></div>
+                        <div class="best-line"><span>رتبه</span><strong id="racingPlace">—</strong></div>
+                        <div class="best-line"><span>بهترین مسافت</span><strong id="racingBest">—</strong></div>
+                    </div>
+                    <div class="mini-title">راننده‌ها (مسافت به متر)</div>
+                    <div class="racing-standings" id="racingStandings"></div>
+                    <p class="hint">جاده بی‌پایان است و ۷۵ ثانیه فرصت داری؛ هر کس دورتر برود برنده است! با کلیدهای چپ و راست (یا در موبایل دکمه‌های ◀ ▶ روی پیست) فرمان بده، از ترافیک و رقیب‌ها جا خالی بده و ایستگاه‌های ۵۰۰ متری را رد کن. هرچه دورتر بروی ترافیک سنگین‌تر و کامپیوترها سرسخت‌تر می‌شوند.</p>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= برج بومرنگ ================= -->
+        <section id="game-defense" class="screen">
+            <div class="game-head">
+                <h2>برج بومرنگ</h2>
+                <div class="game-actions">
+                    <button class="btn" type="button" id="defenseStart">شروع موج‌ها</button>
+                    <button class="btn ghost" type="button" id="defensePause">توقف</button>
+                    <button class="btn ghost" type="button" id="defenseNew">بازی جدید</button>
+                </div>
+            </div>
+
+            <div class="defense-wrap">
+                <div class="defense-stage">
+                    <canvas id="defenseCanvas" class="defense-canvas" width="960" height="540" aria-label="زمین بازی برج بومرنگ"></canvas>
+                    <div class="racing-keys">
+                        <span>روی جایگاه‌های خالی کنار مسیر کلیک کن و برج بساز</span>
+                        <span><kbd>P</kbd> توقف</span>
+                    </div>
+                </div>
+
+                <aside class="side-panel">
+                    <div class="turn-box" id="defenseTurn">آمادهٔ دفاع</div>
+                    <div class="status-box" id="defenseStatus">یک جایگاه خالی انتخاب کن تا برج بسازی</div>
+                    <div class="defense-hud">
+                        <div class="best-line"><span>جان دروازه</span><strong id="defenseLives">۲۰</strong></div>
+                        <div class="best-line"><span>سکه‌ها</span><strong id="defenseCoins">۱۰۰</strong></div>
+                        <div class="best-line"><span>موج</span><strong id="defenseWave">۰ / ۵</strong></div>
+                    </div>
+                    <div class="mini-title">برج‌ها</div>
+                    <div class="defense-shop" id="defenseShop"></div>
+                    <p class="hint">برج‌های بومرنگ را روی جایگاه‌های کنار مسیر بساز. بومرنگ‌ها به دشمن‌ها آسیب می‌زنند و برمی‌گردند؛ ارتقای برج با کلیک روی برج ساخته‌شده انجام می‌شود.</p>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= واکنش برقی ================= -->
+        <section id="game-reaction" class="screen">
+            <div class="game-head">
+                <h2>واکنش برقی</h2>
+                <div class="game-actions">
+                    <button class="btn" type="button" id="reactionStart">شروع دور</button>
+                    <button class="btn ghost" type="button" id="reactionNew">بازی جدید</button>
+                </div>
+            </div>
+
+            <div class="reaction-wrap">
+                <div class="reaction-stage">
+                    <div class="reaction-arena" id="reactionArena">
+                        <div class="reaction-pad seat-0" data-seat="0">
+                            <span class="reaction-pad-name" data-name="0">شما</span>
+                            <kbd class="reaction-pad-key" data-key="0">Q</kbd>
+                            <strong class="reaction-pad-score" data-score="0">۰</strong>
+                        </div>
+                        <div class="reaction-pad seat-1" data-seat="1">
+                            <span class="reaction-pad-name" data-name="1">بازیکن ۲</span>
+                            <kbd class="reaction-pad-key" data-key="1">P</kbd>
+                            <strong class="reaction-pad-score" data-score="1">۰</strong>
+                        </div>
+                        <div class="reaction-pad seat-2" data-seat="2">
+                            <span class="reaction-pad-name" data-name="2">بازیکن ۳</span>
+                            <kbd class="reaction-pad-key" data-key="2">Z</kbd>
+                            <strong class="reaction-pad-score" data-score="2">۰</strong>
+                        </div>
+                        <div class="reaction-pad seat-3" data-seat="3">
+                            <span class="reaction-pad-name" data-name="3">بازیکن ۴</span>
+                            <kbd class="reaction-pad-key" data-key="3">M</kbd>
+                            <strong class="reaction-pad-score" data-score="3">۰</strong>
+                        </div>
+                        <div class="reaction-prompt" id="reactionPrompt" aria-live="polite">
+                            <strong id="reactionPromptTitle">آماده‌ای؟</strong>
+                            <span id="reactionPromptSub">وقتی کاشی‌ات روشن شد، کلیدت را بزن یا کاشی‌ات را لمس کن!</span>
+                        </div>
+                    </div>
+                </div>
+
+                <aside class="side-panel">
+                    <div class="turn-box" id="reactionTurn">بازی شروع نشده</div>
+                    <div class="status-box" id="reactionStatus">برای شروع، «شروع دور» را بزن</div>
+                    <div class="mini-title">کلید هر بازیکن</div>
+                    <div class="reaction-keys" id="reactionKeys"></div>
+                    <div class="best-line"><span>هدف امتیاز</span><strong>۵</strong></div>
+                    <details class="log-details" open>
+                        <summary>رویدادها</summary>
+                        <div class="log" id="reactionLog"></div>
+                    </details>
+                    <p class="hint">وقتی کاشی‌ها روشن شد، کلیدت (Q، P، Z یا M) را بزن یا روی کاشی خودت در موبایل ضربه بزن. زود زدن یعنی یک امتیاز منفی و از دست دادن آن دور. هر کس اول به ۵ امتیاز برسد قهرمان است.</p>
+                </aside>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- ================= انتخاب حالت و سختی ================= -->
+<div class="modal hidden" id="setupModal" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <div class="modal-box">
+        <div class="setup-emoji" id="setupEmoji" aria-hidden="true">♟️</div>
+        <h3 id="setupTitle">شطرنج</h3>
+        <p id="setupDesc">حالت بازی را انتخاب کن</p>
+
+        <div id="setupModeWrap">
+            <div class="mini-title" style="margin-bottom:6px">حالت بازی</div>
+            <div class="seg wrap" id="setupMode" role="group" aria-label="حالت بازی">
+                <button type="button" data-mode="cpu" aria-pressed="false">با کامپیوتر</button>
+                <button type="button" data-mode="solo" aria-pressed="false">تک‌نفره</button>
+                <button type="button" data-mode="duo" aria-pressed="false">۲ نفره</button>
+                <button type="button" data-mode="trio" aria-pressed="false">۳ نفره</button>
+                <button type="button" data-mode="quad" aria-pressed="false">۴ نفره</button>
+            </div>
+        </div>
+
+        <div id="setupLevelWrap">
+            <div class="mini-title" style="margin-bottom:6px">سطح سختی</div>
+            <div class="level-cards" id="setupLevel" role="group" aria-label="سطح سختی">
+                <button class="level-card" type="button" data-level="1" aria-pressed="false">
+                    <span class="level-icon" aria-hidden="true">🌱</span>
+                    <span class="level-title">آسان</span>
+                    <span class="level-sub">برای شروع سریع</span>
+                </button>
+                <button class="level-card active" type="button" data-level="2" aria-pressed="true">
+                    <span class="level-icon" aria-hidden="true">⚖️</span>
+                    <span class="level-title">متوسط</span>
+                    <span class="level-sub">تعادل و چالش</span>
+                </button>
+                <button class="level-card" type="button" data-level="3" aria-pressed="false">
+                    <span class="level-icon" aria-hidden="true">🔥</span>
+                    <span class="level-title">سخت</span>
+                    <span class="level-sub">حریف جلوتر را می‌بیند</span>
+                </button>
+            </div>
+            <div class="level-note" id="setupLevelNote" aria-live="polite"></div>
+        </div>
+
+        <button class="btn resume-btn hidden" type="button" id="setupResume">▶ ادامهٔ بازی ذخیره‌شده</button>
+
+        <div class="modal-actions">
+            <button class="btn ghost" type="button" id="setupCancel">لغو</button>
+            <button class="btn" type="button" id="setupStart">شروع بازی</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= مودال نتیجهٔ مشترک ================= -->
+<div class="overlay result-overlay hidden" id="resultOverlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle" aria-describedby="resultText">
+    <div class="overlay-box result-box">
+        <div class="overlay-icon" id="resultIcon" aria-hidden="true">🏆</div>
+        <h3 id="resultTitle"></h3>
+        <p id="resultText"></p>
+        <div class="result-stats hidden" id="resultStats"></div>
+        <div class="overlay-actions" id="resultActions"></div>
+    </div>
+</div>
+
+<!-- ================= تنظیمات سراسری ================= -->
+<div class="modal hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-describedby="settingsDesc">
+    <div class="modal-box settings-box">
+        <div class="settings-head">
+            <div class="setup-emoji" aria-hidden="true">⚙</div>
+            <div>
+                <h3 id="settingsTitle">تنظیمات</h3>
+                <p id="settingsDesc">ظاهر، صدا و دسترس‌پذیری بازیخانه را به دلخواه خودت تنظیم کن.</p>
+            </div>
+        </div>
+
+        <div class="settings-group">
+            <div class="settings-label" id="themeLabel">تم صفحه</div>
+            <div class="seg settings-seg" id="themeSeg" role="group" aria-labelledby="themeLabel">
+                <button type="button" data-theme-choice="dark" aria-pressed="true">🌙 تیره</button>
+                <button type="button" data-theme-choice="light" aria-pressed="false">☀️ روشن</button>
+            </div>
+        </div>
+
+        <div class="settings-group">
+            <div class="setting-row">
+                <div class="setting-copy">
+                    <span class="setting-title" id="soundLabel">جلوه‌های صوتی</span>
+                    <span class="setting-sub">صدای کلیک، حرکت و جشن برد</span>
+                </div>
+                <button class="switch" id="setSound" type="button" role="switch" aria-checked="true" aria-labelledby="soundLabel">
+                    <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                </button>
+            </div>
+
+            <div class="setting-row setting-slider" id="sfxVolumeRow">
+                <div class="setting-copy">
+                    <label class="setting-title" for="setSfxVolume">بلندی جلوه‌های صوتی</label>
+                    <span class="setting-sub">هرچه کمتر، صدای کلیک و برد آرام‌تر</span>
+                </div>
+                <div class="volume-control">
+                    <input class="volume-range" type="range" id="setSfxVolume" min="0" max="100" step="1" value="70" aria-label="بلندی جلوه‌های صوتی">
+                    <output class="volume-value" id="setSfxVolumeValue" for="setSfxVolume">۷۰٪</output>
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-copy">
+                    <span class="setting-title" id="musicLabel">موسیقی پس‌زمینه</span>
+                    <span class="setting-sub">نغمه‌های آرام و بی‌پایان هنگام بازی</span>
+                </div>
+                <button class="switch on" id="setMusic" type="button" role="switch" aria-checked="true" aria-labelledby="musicLabel">
+                    <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                </button>
+            </div>
+
+            <div class="setting-row setting-slider" id="musicVolumeRow">
+                <div class="setting-copy">
+                    <label class="setting-title" for="setMusicVolume">بلندی موسیقی پس‌زمینه</label>
+                    <span class="setting-sub">بدون اینکه جلوی صدای بازی را بگیرد</span>
+                </div>
+                <div class="volume-control">
+                    <input class="volume-range" type="range" id="setMusicVolume" min="0" max="100" step="1" value="30" aria-label="بلندی موسیقی پس‌زمینه">
+                    <output class="volume-value" id="setMusicVolumeValue" for="setMusicVolume">۳۰٪</output>
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-copy">
+                    <span class="setting-title" id="vibrateLabel">لرزش دستگاه</span>
+                    <span class="setting-sub">بازخورد لمسی کوتاه روی موبایل</span>
+                </div>
+                <button class="switch" id="setVibrate" type="button" role="switch" aria-checked="true" aria-labelledby="vibrateLabel">
+                    <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                </button>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-copy">
+                    <span class="setting-title" id="cbLabel">حالت کوررنگی</span>
+                    <span class="setting-sub">نشانه‌های شکلی و الگویی برای تشخیص بازیکن‌ها</span>
+                </div>
+                <button class="switch" id="setColorblind" type="button" role="switch" aria-checked="false" aria-labelledby="cbLabel">
+                    <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                </button>
+            </div>
+        </div>
+
+        <div class="settings-group pwa-group" aria-labelledby="pwaLabel">
+            <div class="settings-label" id="pwaLabel">برنامه و حالت آفلاین</div>
+
+            <div class="setting-row">
+                <div class="setting-copy">
+                    <span class="setting-title" id="installLabel">نصب روی دستگاه</span>
+                    <span class="setting-sub" id="settingsInstallSub">بدون مرورگر باز شود و روی صفحهٔ اصلی گوشی یا دسکتاپ قرار بگیرد</span>
+                </div>
+                <button class="btn ghost install-action" id="settingsInstall" type="button">راهنمای نصب</button>
+            </div>
+            <p class="install-note hidden" id="installNote" aria-live="polite"></p>
+
+            <div class="setting-row">
+                <div class="setting-copy">
+                    <span class="setting-title" id="offlineLabel">دسترسی آفلاین</span>
+                    <span class="setting-sub" id="offlineSub" aria-live="polite">در حال آماده‌سازی…</span>
+                </div>
+                <span class="pwa-status" id="offlineBadge" role="status" aria-labelledby="offlineLabel"><i aria-hidden="true"></i></span>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-copy">
+                    <span class="setting-title" id="persistLabel">ذخیره‌سازی پایدار</span>
+                    <span class="setting-sub" id="persistSub" aria-live="polite">داده‌ها در همین مرورگر ذخیره می‌شوند</span>
+                </div>
+                <span class="pwa-status" id="persistBadge" aria-hidden="true"><i></i></span>
+            </div>
+        </div>
+
+        <div class="settings-group settings-extra">
+            <button class="btn ghost settings-wide" id="settingsTutorial" type="button">🎓 نمایش دوبارهٔ آموزش</button>
+            <p class="settings-note" id="settingsNote" aria-live="polite"></p>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn" type="button" id="settingsDone">بستن</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= آموزش اولین‌بار ================= -->
+<div class="modal hidden" id="tutorialModal" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle" aria-describedby="tutorialText">
+    <div class="modal-box tutorial-box">
+        <div class="tutorial-top">
+            <span class="tutorial-step-label" id="tutorialStepLabel"></span>
+            <button class="tutorial-skip" type="button" id="tutorialSkip">رد کردن</button>
+        </div>
+        <div class="tutorial-icon" id="tutorialIcon" aria-hidden="true">🎲</div>
+        <h3 id="tutorialTitle"></h3>
+        <p class="tutorial-text" id="tutorialText"></p>
+        <div class="tutorial-dots" id="tutorialDots" aria-hidden="true"></div>
+        <div class="modal-actions tutorial-actions">
+            <button class="btn" type="button" id="tutorialNext">بعدی</button>
+        </div>
+    </div>
+</div>
+
+<div class="offline-toast hidden" id="offlineToast" role="status" aria-live="polite">✓ بازیخانه آمادهٔ استفادهٔ آفلاین است</div>
+
+<script src="fx.js"></script>
+<script src="app.js"></script>
+<script src="chess.js"></script>
+<script src="guess.js"></script>
+<script src="snakes.js"></script>
+<script src="backgammon.js"></script>
+<script src="war.js"></script>
+<script src="darts.js"></script>
+<script src="pong.js"></script>
+<script src="ttt.js"></script>
+<script src="brick.js"></script>
+<script src="traffic.js"></script>
+<script src="ludo.js"></script>
+<script src="dots.js"></script>
+<script src="gravity.js"></script>
+<script src="g2048.js"></script>
+<script src="memory.js"></script>
+<script src="connect4.js"></script>
+<script src="puzzle15.js"></script>
+<script src="rps.js"></script>
+<script src="domino.js"></script>
+<script src="uno.js"></script>
+<script src="sudoku.js"></script>
+<script src="racing.js"></script>
+<script src="defense.js"></script>
+<script src="reaction.js"></script>
+</body>
+</html>

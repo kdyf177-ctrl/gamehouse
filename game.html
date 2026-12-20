@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بازی حدس عدد</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .game-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            width: 90%;
+            max-width: 420px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .instruction {
+            color: #666;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .guess-form {
+            margin: 1.5rem 0;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        input[type="number"] {
+            padding: 0.8rem 1.2rem;
+            font-size: 1rem;
+            width: 120px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            direction: ltr;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 0.8rem 1.5rem;
+            font-size: 1rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #764ba2;
+        }
+
+        button:disabled {
+            background: #bbb;
+            cursor: not-allowed;
+        }
+
+        .message {
+            margin: 1.5rem 0 0.5rem;
+            font-size: 1.15rem;
+            font-weight: bold;
+            min-height: 28px;
+        }
+
+        .feedback {
+            color: #777;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            min-height: 20px;
+        }
+
+        .restart-btn {
+            margin-top: 1.5rem;
+            display: none;
+            background: #27ae60;
+        }
+
+        .restart-btn:hover {
+            background: #219150;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>حدس عدد</h1>
+
+        <p class="instruction">
+            من یک عدد تصادفی بین ۱ تا ۱۰۰ انتخاب کرده‌ام.<br>
+            سعی کنید آن را در کمترین تعداد تلاش حدس بزنید!
+        </p>
+
+        <form class="guess-form" id="guessForm">
+            <input type="number" id="userGuess" placeholder="مثلاً ۴۲" min="1" max="100" required>
+            <button type="submit" id="submitBtn">حدس بزن</button>
+        </form>
+
+        <div class="message" id="message"></div>
+        <div class="feedback" id="feedback"></div>
+
+        <button class="restart-btn" id="restartBtn">بازی جدید</button>
+    </div>
+
+    <script>
+        (function () {
+            const input = document.getElementById('userGuess');
+            const form = document.getElementById('guessForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const restartBtn = document.getElementById('restartBtn');
+            const messageDiv = document.getElementById('message');
+            const feedbackDiv = document.getElementById('feedback');
+
+            let targetNumber;
+            let attempts;
+            let finished;
+
+            function startGame() {
+                targetNumber = Math.floor(Math.random() * 100) + 1;
+                attempts = 0;
+                finished = false;
+
+                input.value = '';
+                input.disabled = false;
+                input.focus();
+                submitBtn.disabled = false;
+                restartBtn.style.display = 'none';
+                messageDiv.textContent = '';
+                feedbackDiv.textContent = '';
+            }
+
+            function finishGame() {
+                finished = true;
+                input.disabled = true;
+                submitBtn.disabled = true;
+                restartBtn.style.display = 'inline-block';
+            }
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (finished) return;
+
+                const userGuess = parseInt(input.value, 10);
+
+                if (isNaN(userGuess) || userGuess < 1 || userGuess > 100) {
+                    messageDiv.textContent = 'لطفاً عددی بین ۱ تا ۱۰۰ وارد کنید!';
+                    messageDiv.style.color = '#e74c3c';
+                    return;
+                }
+
+                attempts++;
+
+                if (userGuess === targetNumber) {
+                    messageDiv.textContent = 'تبریک می‌گم! 🎉 در ' + attempts + ' تلاش برنده شدید!';
+                    messageDiv.style.color = '#27ae60';
+                    feedbackDiv.textContent = 'عدد درست ' + targetNumber + ' بود.';
+                    finishGame();
+                    return;
+                }
+
+                if (userGuess < targetNumber) {
+                    messageDiv.textContent = 'عدد من بزرگ‌تر است ⬆️';
+                    messageDiv.style.color = '#e67e22';
+                } else {
+                    messageDiv.textContent = 'عدد من کوچک‌تر است ⬇️';
+                    messageDiv.style.color = '#e74c3c';
+                }
+
+                feedbackDiv.textContent = 'تعداد تلاش‌ها: ' + attempts;
+                input.value = '';
+                input.focus();
+            });
+
+            restartBtn.addEventListener('click', startGame);
+
+            startGame();
+        })();
+    </script>
+</body>
+</html>
