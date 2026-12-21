@@ -1,6 +1,6 @@
 /* Service Worker بازیخانه — پیش‌ذخیرهٔ کامل برنامه برای اجرای آفلاین.
    با هر تغییر مهم در فایل‌ها، VERSION را یک شماره بالا ببر تا کش تازه ساخته شود. */
-const VERSION = "v3";
+const VERSION = "v4";
 const CACHE = "bazikhane-" + VERSION;
 
 const PRECACHE = [

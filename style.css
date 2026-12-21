@@ -7913,3 +7913,93 @@ html[data-theme="light"] .extra-go { color: color-mix(in srgb, var(--c, #6654e8)
     .extra-card, .extra-glow { transition: none; }
     .extra-card:hover { transform: none; }
 }
+
+/* ================== سازندهٔ بازی و «درباره من» ================== */
+.home-credit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin: 20px 0 4px;
+    padding: 16px 10px 8px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.8;
+    letter-spacing: 0.1px;
+}
+.home-credit-line {
+    width: 64px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-2), var(--accent), transparent);
+    opacity: 0.8;
+}
+.home-credit p { margin: 0; }
+.home-credit strong {
+    color: color-mix(in srgb, var(--accent-2) 60%, var(--text));
+    font-weight: 800;
+}
+.home-credit-dot { opacity: 0.6; margin: 0 2px; }
+
+.about-group { margin-top: 8px; margin-bottom: 0; }
+.about-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(139, 123, 255, 0.28);
+    background: linear-gradient(160deg, rgba(139, 123, 255, 0.12), rgba(47, 214, 232, 0.05));
+}
+.about-emoji {
+    flex: 0 0 auto;
+    font-size: 1.05rem;
+    line-height: 1.7;
+}
+.about-text {
+    margin: 0;
+    color: #dbe2f8;
+    font-size: 0.78rem;
+    line-height: 1.95;
+    text-align: right;
+}
+.about-mail-wrap {
+    display: inline-block;
+    direction: ltr;
+    unicode-bidi: isolate;
+    white-space: nowrap;
+    max-width: 100%;
+}
+.about-mail {
+    display: inline;
+    color: #8ce9ff;
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 1px dashed rgba(140, 233, 255, 0.55);
+    word-break: break-all;
+    transition: color 0.2s, border-color 0.2s;
+}
+.about-mail:hover { color: #ffffff; border-bottom-style: solid; border-bottom-color: #ffffff; }
+.about-mail:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-radius: 4px; }
+.settings-credit {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.7;
+    text-align: center;
+    opacity: 0.85;
+}
+
+html[data-theme="light"] .home-credit { color: #5c6886; }
+html[data-theme="light"] .home-credit strong { color: color-mix(in srgb, var(--accent-2) 68%, #18213a); }
+html[data-theme="light"] .about-card {
+    border-color: rgba(102, 84, 232, 0.26);
+    background: linear-gradient(160deg, rgba(102, 84, 232, 0.1), rgba(8, 145, 178, 0.05));
+}
+html[data-theme="light"] .about-text { color: #2a3552; }
+html[data-theme="light"] .about-mail { color: #0e6f8c; border-bottom-color: rgba(14, 111, 140, 0.45); }
+html[data-theme="light"] .about-mail:hover { color: #0a4d63; border-bottom-color: #0a4d63; }
+html[data-theme="light"] .settings-credit { color: #5c6886; }
