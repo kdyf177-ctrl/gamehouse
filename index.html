@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#05070f">
-    <meta name="description" content="مجموعه‌ای یکپارچه از ۲۴ بازی کلاسیک با گرافیک مدرن، حریف هوشمند، ذخیرهٔ خودکار و کار کامل بدون اینترنت.">
+    <meta name="description" content="مجموعه‌ای یکپارچه از ۲۶ بازی کلاسیک با گرافیک مدرن، حریف هوشمند، ذخیرهٔ خودکار و کار کامل بدون اینترنت.">
     <meta name="application-name" content="بازیخانه">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="icon" type="image/x-icon" href="icons/favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-    <title>بازیخانه — ۲۴ بازی</title>
+    <title>بازیخانه — ۲۶ بازی</title>
     <script>
         (function () {
             try {
@@ -23,9 +23,14 @@
                 var root = document.documentElement;
                 root.dataset.theme = p.theme === "light" ? "light" : "dark";
                 if (p.colorblind) root.dataset.cb = "on";
+                var lang = p.lang === "en" ? "en" : "fa";
+                root.lang = lang;
+                root.dir = lang === "en" ? "ltr" : "rtl";
             } catch (e) { /* noop */ }
         })();
     </script>
+    <script src="i18n.js"></script>
+    <script src="i18n-en.js"></script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -56,15 +61,62 @@
 
     <main>
 
+        <!-- ================= انتخاب تعداد بازیکن ================= -->
+        <section id="playerSelect" class="screen player-select active" aria-labelledby="playerSelectTitle">
+            <div class="player-select-head">
+                <span class="player-select-eyebrow"><span aria-hidden="true">🎮</span> خوش آمدی</span>
+                <h1 class="player-select-title" id="playerSelectTitle">بازیخانه</h1>
+                <h2 class="player-select-prompt" id="playerPrompt">چند نفره بازی می‌کنید؟</h2>
+                <p class="player-select-sub">تعداد بازیکن‌ها را انتخاب کن تا بازی‌های مناسب را ببینی.</p>
+            </div>
+
+            <div class="player-grid" id="playerGrid" role="group" aria-labelledby="playerPrompt">
+                <button class="player-card" type="button" data-players="1" aria-pressed="false">
+                    <span class="player-card-check" aria-hidden="true">✓</span>
+                    <span class="player-card-icon" aria-hidden="true">🎯</span>
+                    <span class="player-card-title">۱ نفره</span>
+                    <span class="player-card-sub">تنهایی یا برابر کامپیوتر</span>
+                </button>
+                <button class="player-card" type="button" data-players="2" aria-pressed="false">
+                    <span class="player-card-check" aria-hidden="true">✓</span>
+                    <span class="player-card-icon" aria-hidden="true">⚔️</span>
+                    <span class="player-card-title">۲ نفره</span>
+                    <span class="player-card-sub">دو نفره، رودررو</span>
+                </button>
+                <button class="player-card" type="button" data-players="3" aria-pressed="false">
+                    <span class="player-card-check" aria-hidden="true">✓</span>
+                    <span class="player-card-icon" aria-hidden="true">👥</span>
+                    <span class="player-card-title">۳ نفره</span>
+                    <span class="player-card-sub">سه نفر روی یک دستگاه</span>
+                </button>
+                <button class="player-card" type="button" data-players="4" aria-pressed="false">
+                    <span class="player-card-check" aria-hidden="true">✓</span>
+                    <span class="player-card-icon" aria-hidden="true">🎉</span>
+                    <span class="player-card-title">۴ نفره</span>
+                    <span class="player-card-sub">چهار نفر روی یک دستگاه</span>
+                </button>
+            </div>
+
+            <p class="player-select-hint">
+                <span class="player-select-hint-icon" aria-hidden="true">💡</span>
+                <span>هر وقت خواستی از دکمهٔ «تغییر تعداد بازیکن» در خانه عوضش کن.</span>
+            </p>
+        </section>
+
         <!-- ================= خانه ================= -->
-        <section id="home" class="screen active">
+        <section id="home" class="screen">
             <div class="hero">
-                <span class="hero-badge"><i></i> ۲۴ بازی · ۱ تا ۴ نفره · سه سطح سختی</span>
+                <span class="hero-badge"><i></i> ۲۶ بازی · ۱ تا ۴ نفره · سه سطح سختی</span>
                 <h1>یک بازی انتخاب کن</h1>
                 <p>مجموعه‌ای یکپارچه از بازی‌های کلاسیک، با گرافیک مدرن و حریف هوشمند</p>
             </div>
 
             <div class="home-toolbar">
+                <button class="player-switch" id="playerSwitch" type="button" aria-label="تغییر تعداد بازیکن" title="تغییر تعداد بازیکن">
+                    <span class="player-switch-icon" aria-hidden="true">👥</span>
+                    <span class="player-switch-text">تغییر تعداد بازیکن</span>
+                    <span class="player-switch-badge" id="playerSwitchBadge"></span>
+                </button>
                 <div class="home-search">
                     <span class="home-search-icon" aria-hidden="true">🔍</span>
                     <input id="gameSearch" class="home-search-input" type="search" inputmode="search"
@@ -72,7 +124,7 @@
                     <button id="gameSearchClear" class="home-search-clear hidden" type="button" aria-label="پاک کردن جست‌وجو" title="پاک کردن">✕</button>
                 </div>
                 <div class="home-filters" id="homeFilters" role="group" aria-label="دسته‌بندی بازی‌ها">
-                    <button class="filter-chip active" type="button" data-filter="all" aria-pressed="true">همه <span class="chip-count">۲۴</span></button>
+                    <button class="filter-chip active" type="button" data-filter="all" aria-pressed="true">همه <span class="chip-count">۲۶</span></button>
                     <button class="filter-chip" type="button" data-filter="think" aria-pressed="false">فکری <span class="chip-count"></span></button>
                     <button class="filter-chip" type="button" data-filter="board" aria-pressed="false">تخته‌ای <span class="chip-count"></span></button>
                     <button class="filter-chip" type="button" data-filter="speed" aria-pressed="false">سرعتی <span class="chip-count"></span></button>
@@ -417,35 +469,36 @@
                         </div>
                     </article>
 
+                    <article class="game-card" data-game="pinball" data-cat="speed">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع پین‌بال راش با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">🕹️</span>
+                            <span class="card-title">پین‌بال راش</span>
+                            <span class="card-desc">پین‌بال نئونی با دو فلیپر، ضربه‌های فلزی و ضریب امتیاز تا ×۵.</span>
+                            <span class="card-meta"><span class="card-tag">تک‌نفره</span><span class="card-tag card-tag-cat">سرعتی</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن پین‌بال راش به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات پین‌بال راش" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" data-game="blockmerge" data-cat="puzzle">
+                        <button class="card-main" type="button" data-action="play" aria-label="شروع ادغام بلوک‌ها با آخرین تنظیمات">
+                            <span class="card-emoji" aria-hidden="true">🧩</span>
+                            <span class="card-title">ادغام بلوک‌ها</span>
+                            <span class="card-desc">بلوک‌های هم‌رنگ را بکش و ادغام کن تا جدول ۶×۶ پر نشده، رکورد بزنی.</span>
+                            <span class="card-meta"><span class="card-tag">تک‌نفره</span><span class="card-tag card-tag-cat">معمایی</span></span>
+                        </button>
+                        <div class="card-tools">
+                            <button class="card-tool" type="button" data-action="fav" aria-pressed="false" aria-label="افزودن ادغام بلوک‌ها به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button>
+                            <button class="card-tool" type="button" data-action="setup" aria-label="تنظیمات ادغام بلوک‌ها" title="تنظیمات">⚙</button>
+                        </div>
+                    </article>
+
                 </div>
                 <div class="home-empty hidden" id="searchEmpty">
                     <span>بازی‌ای با این مشخصات پیدا نشد.</span>
                     <button class="btn ghost" type="button" id="searchReset">نمایش همهٔ بازی‌ها</button>
-                </div>
-            </section>
-
-            <section class="home-section" id="standaloneSection" aria-labelledby="standaloneTitle">
-                <div class="home-section-head">
-                    <h2 id="standaloneTitle">بازی‌های ویژهٔ بازیخانه</h2>
-                    <span class="home-result-count">۲ بازی تک‌فایلی</span>
-                </div>
-                <div class="extra-grid">
-                    <a class="extra-card" href="pinball-rush.html" style="--c:#2fd6e8; --c2:#8b7bff" aria-label="ورود به بازی پین‌بال راش — Pinball Rush">
-                        <span class="extra-glow" aria-hidden="true"></span>
-                        <span class="extra-emoji" aria-hidden="true">🕹️</span>
-                        <span class="extra-title">پین‌بال راش</span>
-                        <span class="extra-latin">Pinball Rush</span>
-                        <span class="extra-desc">پین‌بال نئونی با دو فلیپر، ضربه‌های فلزی و ضریب امتیاز تا ×۵.</span>
-                        <span class="extra-meta"><span class="extra-tag">تک‌نفره</span><span class="extra-tag">آرکید</span><span class="extra-go">بازی کن ←</span></span>
-                    </a>
-                    <a class="extra-card" href="block-merge.html" style="--c:#ff6ec7; --c2:#8b7bff" aria-label="ورود به بازی ادغام بلوک‌ها — Block Merge">
-                        <span class="extra-glow" aria-hidden="true"></span>
-                        <span class="extra-emoji" aria-hidden="true">🧩</span>
-                        <span class="extra-title">ادغام بلوک‌ها</span>
-                        <span class="extra-latin">Block Merge</span>
-                        <span class="extra-desc">بلوک‌های هم‌رنگ را بکش و ادغام کن تا جدول ۶×۶ پر نشده، رکورد بزنی.</span>
-                        <span class="extra-meta"><span class="extra-tag">تک‌نفره</span><span class="extra-tag">پازل</span><span class="extra-go">بازی کن ←</span></span>
-                    </a>
                 </div>
             </section>
 
@@ -1399,6 +1452,63 @@
             </div>
         </section>
 
+        <!-- ================= پین‌بال راش ================= -->
+        <section id="game-pinball" class="screen">
+            <div class="game-head">
+                <h2>پین‌بال راش</h2>
+                <div class="game-actions">
+                    <button class="btn ghost" type="button" id="pinballPause" disabled>⏸ توقف</button>
+                    <button class="btn ghost" type="button" id="pinballRestart">↻ از نو</button>
+                    <button class="btn ghost" type="button" id="pinballSound" aria-label="روشن/خاموش کردن صدا">🔊</button>
+                </div>
+            </div>
+            <div class="pr-app">
+                <div class="pr-hud" aria-live="polite">
+                    <div class="pr-stat"><span>امتیاز</span><strong id="pinballScore">۰</strong></div>
+                    <div class="pr-stat"><span>رکورد</span><strong id="pinballBest">۰</strong></div>
+                    <div class="pr-stat"><span>توپ</span><strong id="pinballBalls" class="pr-balls">●●●</strong></div>
+                    <div class="pr-stat pr-mult"><span>ضریب</span><strong id="pinballMult">×۱</strong><i class="pr-pips" id="pinballPips" aria-hidden="true"></i></div>
+                </div>
+                <div class="pr-stage">
+                    <canvas id="pinballBoard" width="480" height="840" aria-label="زمین بازی پین‌بال"></canvas>
+                    <div class="pr-overlay" id="pinballOverlay"></div>
+                </div>
+                <div class="pr-pads">
+                    <button class="pr-pad" id="pinballPadLeft" type="button">◀ دستهٔ چپ</button>
+                    <button class="pr-pad" id="pinballPadRight" type="button">دستهٔ راست ▶</button>
+                </div>
+                <p class="pr-hint" id="pinballHint">برای شروع، دکمهٔ «شروع بازی» را بزن</p>
+            </div>
+        </section>
+
+        <!-- ================= ادغام بلوک‌ها ================= -->
+        <section id="game-blockmerge" class="screen">
+            <div class="game-head">
+                <h2>ادغام بلوک‌ها</h2>
+                <div class="game-actions">
+                    <button class="btn ghost" type="button" id="bmRestart">↻ شروع دوباره</button>
+                    <button class="btn ghost" type="button" id="bmSound" aria-label="روشن/خاموش کردن صدا">🔊</button>
+                </div>
+            </div>
+            <div class="bm-app">
+                <div class="bm-hud" aria-live="polite">
+                    <div class="bm-stat"><span>امتیاز</span><strong id="bmScore">۰</strong></div>
+                    <div class="bm-stat"><span>رکورد</span><strong id="bmBest">۰</strong></div>
+                    <div class="bm-stat"><span>بلوک‌ها</span><strong id="bmCount">۰/۳۶</strong></div>
+                    <div class="bm-stat"><span>حرکت</span><strong id="bmMoves">۰</strong></div>
+                </div>
+                <div class="bm-stage">
+                    <div class="bm-board" id="bmBoard">
+                        <div class="bm-cells" id="bmCells"></div>
+                        <div class="bm-tiles" id="bmTiles"></div>
+                        <div class="bm-fx" id="bmFx"></div>
+                    </div>
+                    <div class="bm-overlay" id="bmOverlay"></div>
+                </div>
+                <p class="bm-hint" id="bmHint">برای شروع، دکمهٔ «شروع بازی» را بزن</p>
+            </div>
+        </section>
+
     </main>
 </div>
 
@@ -1478,6 +1588,14 @@
             <div class="seg settings-seg" id="themeSeg" role="group" aria-labelledby="themeLabel">
                 <button type="button" data-theme-choice="dark" aria-pressed="true">🌙 تیره</button>
                 <button type="button" data-theme-choice="light" aria-pressed="false">☀️ روشن</button>
+            </div>
+        </div>
+
+        <div class="settings-group">
+            <div class="settings-label" id="langLabel">زبان</div>
+            <div class="seg settings-seg" id="langSeg" role="group" aria-labelledby="langLabel">
+                <button type="button" data-lang-choice="fa" data-i18n-ignore aria-pressed="true">فارسی</button>
+                <button type="button" data-lang-choice="en" aria-pressed="false">English</button>
             </div>
         </div>
 
@@ -1639,5 +1757,7 @@
 <script src="racing.js"></script>
 <script src="defense.js"></script>
 <script src="reaction.js"></script>
+<script src="pinball.js"></script>
+<script src="blockMerge.js"></script>
 </body>
 </html>

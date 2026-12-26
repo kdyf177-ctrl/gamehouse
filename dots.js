@@ -23,7 +23,7 @@
         if (mode === "duo") return 2;
         if (mode === "trio") return 3;
         if (mode === "quad") return 4;
-        return 1;
+        return 2;
     }
 
     function isAi(turn) {

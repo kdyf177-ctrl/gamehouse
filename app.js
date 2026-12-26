@@ -13,7 +13,9 @@
             return arr[Math.floor(Math.random() * arr.length)];
         },
         fa(value) {
-            return String(value).replace(/[0-9]/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+            const text = String(value);
+            if (window.I18N && I18N.lang === "en") return text;
+            return text.replace(/[0-9]/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
         },
         clamp(v, min, max) {
             return Math.max(min, Math.min(max, v));
@@ -38,6 +40,9 @@
         }
     };
 
+    const isEnglish = () => !!(window.I18N && I18N.lang === "en");
+    const tr = value => (window.I18N ? I18N.t(value) : value);
+
     window.U = U;
 
     /* ---------- ذخیره‌سازی محلی: علاقه‌مندی‌ها، اخیراً بازی‌شده و آخرین تنظیمات ---------- */
@@ -47,7 +52,8 @@
         settings: "arena.settings",
         prefs: "arena.prefs",
         profile: "arena.profile",
-        saves: "arena.saves"
+        saves: "arena.saves",
+        players: "arena.players"
     };
 
     function readStore(key, fallback) {
@@ -66,6 +72,7 @@
     }
 
     const SCREENS = {
+        players: "playerSelect",
         home: "home",
         profile: "profile",
         chess: "game-chess",
@@ -91,7 +98,9 @@
         sudoku: "game-sudoku",
         racing: "game-racing",
         defense: "game-defense",
-        reaction: "game-reaction"
+        reaction: "game-reaction",
+        pinball: "game-pinball",
+        blockmerge: "game-blockmerge"
     };
 
     const INFO = {
@@ -306,6 +315,24 @@
                 2: "کامپیوتر با سرعت متوسط واکنش نشان می‌دهد و نزدیک برد سخت‌تر می‌شود.",
                 3: "کامپیوتر خیلی سریع واکنش نشان می‌دهد؛ باید کاملاً تمرکز کنی."
             }
+        },
+        pinball: {
+            name: "پین‌بال راش", emoji: "🕹️", modes: [],
+            desc: "پین‌بال نئونی با دو فلیپر، ضربه‌های فلزی و ضریب امتیاز تا ×۵.",
+            levels: {
+                1: "جاذبهٔ آرام‌تر؛ برای کنترل توپ فرصت بیشتری داری.",
+                2: "جاذبهٔ معمولی؛ تعادل استاندارد بازی.",
+                3: "جاذبهٔ سنگین‌تر؛ توپ سریع‌تر می‌افتد و کنترل سخت‌تر است."
+            }
+        },
+        blockmerge: {
+            name: "ادغام بلوک‌ها", emoji: "🧩", modes: [],
+            desc: "بلوک‌های هم‌رنگ را بکش و ادغام کن تا جدول ۶×۶ پر نشده، رکورد بزنی.",
+            levels: {
+                1: "۵ رنگ و ۱۰ بلوک آغازین؛ برای شروع آسان‌تر.",
+                2: "۶ رنگ و ۱۱ بلوک آغازین؛ حالت استاندارد.",
+                3: "۶ رنگ و ۱۲ بلوک آغازین؛ جای کمتر و بلوک‌های سطح ۲ زودتر."
+            }
         }
     };
 
@@ -446,7 +473,7 @@
     };
 
     function saveActiveGame() {
-        if (!current || current === "home" || current === "profile") return;
+        if (!current || current === "home" || current === "profile" || current === "players") return;
         const g = Games[current];
         if (!g || typeof g.save !== "function") return;
         let res = undefined;
@@ -471,6 +498,7 @@
     /* ---------- تنظیمات سراسری (تم، صدا، لرزش، کوررنگی و آموزش) ---------- */
     const DEFAULT_PREFS = {
         theme: "dark",
+        lang: "fa",
         sound: true,
         sfxVolume: 0.7,
         music: true,
@@ -491,6 +519,7 @@
         const out = Object.assign({}, DEFAULT_PREFS);
         if (saved && typeof saved === "object") {
             if (saved.theme === "light" || saved.theme === "dark") out.theme = saved.theme;
+            if (saved.lang === "en" || saved.lang === "fa") out.lang = saved.lang;
             if (typeof saved.sound === "boolean") out.sound = saved.sound;
             if (saved.sfxVolume !== undefined) out.sfxVolume = clampVol(saved.sfxVolume, out.sfxVolume);
             if (typeof saved.music === "boolean") out.music = saved.music;
@@ -511,6 +540,8 @@
     function applyPrefs() {
         const root = document.documentElement;
         root.dataset.theme = prefs.theme === "light" ? "light" : "dark";
+        root.lang = prefs.lang === "en" ? "en" : "fa";
+        root.dir = prefs.lang === "en" ? "ltr" : "rtl";
         if (prefs.colorblind) root.dataset.cb = "on";
         else root.removeAttribute("data-cb");
 
@@ -776,6 +807,7 @@
     const settingsModal = document.getElementById("settingsModal");
     const settingsDone = document.getElementById("settingsDone");
     const themeSeg = document.getElementById("themeSeg");
+    const langSeg = document.getElementById("langSeg");
     const setSound = document.getElementById("setSound");
     const setMusic = document.getElementById("setMusic");
     const setSfxVolume = document.getElementById("setSfxVolume");
@@ -811,7 +843,8 @@
     ];
 
     function formatPercent(v) {
-        return U.fa(Math.round(Math.max(0, Math.min(1, v)) * 100)) + "٪";
+        const pct = Math.round(Math.max(0, Math.min(1, v)) * 100);
+        return isEnglish() ? pct + "%" : U.fa(pct) + "٪";
     }
 
     function syncVolumeUI() {
@@ -829,6 +862,14 @@
         if (themeSeg) {
             themeSeg.querySelectorAll("button[data-theme-choice]").forEach(btn => {
                 const on = btn.dataset.themeChoice === prefs.theme;
+                btn.classList.toggle("active", on);
+                btn.setAttribute("aria-pressed", on ? "true" : "false");
+            });
+        }
+
+        if (langSeg) {
+            langSeg.querySelectorAll("button[data-lang-choice]").forEach(btn => {
+                const on = btn.dataset.langChoice === prefs.lang;
                 btn.classList.toggle("active", on);
                 btn.setAttribute("aria-pressed", on ? "true" : "false");
             });
@@ -928,6 +969,20 @@
         });
     }
 
+    if (langSeg) {
+        langSeg.addEventListener("click", e => {
+            const btn = e.target.closest("button[data-lang-choice]");
+            if (!btn) return;
+            const next = btn.dataset.langChoice === "en" ? "en" : "fa";
+            if (next === prefs.lang) return;
+            prefs.lang = next;
+            savePrefs();
+            /* صفحه با زبان تازه از نو رندر می‌شود تا همهٔ متن‌های پویا هم به‌روز شوند */
+            if (window.I18N) I18N.setLang(next);
+            else location.reload();
+        });
+    }
+
     PREF_SWITCHES.forEach(item => {
         const el = document.getElementById(item[0]);
         if (!el) return;
@@ -976,7 +1031,7 @@
         {
             icon: "🎲",
             title: "به بازیخانه خوش آمدی!",
-            text: "اینجا ۲۴ بازی کلاسیک و مدرن جمع شده‌اند؛ از شطرنج و تخته‌نرد تا گریویتی ران، دومینو، یونو، سودوکو و مسابقهٔ سرعت. تک‌نفره بازی کن یا با کامپیوتر و دوستانت رقابت کن."
+            text: "اینجا ۲۶ بازی کلاسیک و مدرن جمع شده‌اند؛ از شطرنج و تخته‌نرد تا گریویتی ران، دومینو، یونو، سودوکو و مسابقهٔ سرعت. تک‌نفره بازی کن یا با کامپیوتر و دوستانت رقابت کن."
         },
         {
             icon: "⚡",
@@ -1203,7 +1258,7 @@
 
     function fmtDateTime(ts) {
         try {
-            return new Date(ts).toLocaleString("fa-IR", {
+            return new Date(ts).toLocaleString(isEnglish() ? "en-US" : "fa-IR", {
                 month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
             });
         } catch (err) {
@@ -1263,7 +1318,9 @@
         { id: "traffic_master", icon: "🚗", title: "بازکنندهٔ ترافیک", desc: "یک معمای ترافیک را حل کن.", check: c => c.game === "traffic" && c.outcome === "win" },
         { id: "racing_champion", icon: "🏎️", title: "رانندهٔ سرعت", desc: "یک مسابقهٔ سرعت را ببر.", check: c => c.game === "racing" && c.outcome === "win" },
         { id: "defense_hero", icon: "🪃", title: "نگهبان برج", desc: "همهٔ موج‌های برج بومرنگ را دفع کن.", check: c => c.game === "defense" && c.outcome === "win" },
-        { id: "lightning_reflex", icon: "⚡", title: "واکنش برقی", desc: "یک دست واکنش برقی را ببر.", check: c => c.game === "reaction" && c.outcome === "win" }
+        { id: "lightning_reflex", icon: "⚡", title: "واکنش برقی", desc: "یک دست واکنش برقی را ببر.", check: c => c.game === "reaction" && c.outcome === "win" },
+        { id: "pinball_wizard", icon: "🕹️", title: "استاد پین‌بال", desc: "در پین‌بال راش ۲٬۵۰۰ امتیاز بگیر.", check: c => c.game === "pinball" && Number(c.opts.score) >= 2500 },
+        { id: "blockmerge_master", icon: "🧩", title: "استاد ادغام", desc: "در ادغام بلوک‌ها ۱٬۵۰۰ امتیاز بگیر.", check: c => c.game === "blockmerge" && Number(c.opts.score) >= 1500 }
     ];
 
     /* ---------- اعلان مدال ---------- */
@@ -1428,8 +1485,12 @@
     let profileResetArmed = false;
     let profileResetTimer = 0;
 
-    const WEEKDAY_FA = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"];
-    const WEEKDAY_SHORT = ["ی", "د", "س", "چ", "پ", "ج", "ش"];
+    const WEEKDAY_FA = isEnglish()
+        ? ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+        : ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"];
+    const WEEKDAY_SHORT = isEnglish()
+        ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+        : ["ی", "د", "س", "چ", "پ", "ج", "ش"];
     const historyFilter = { outcome: "all", game: "all" };
 
     function disarmHistoryFilter() {
@@ -1439,7 +1500,7 @@
 
     function fmtDayLong(date) {
         try {
-            return date.toLocaleDateString("fa-IR", { month: "long", day: "numeric" });
+            return date.toLocaleDateString(isEnglish() ? "en-US" : "fa-IR", { month: "long", day: "numeric" });
         } catch (err) {
             return dateKey(date.getTime());
         }
@@ -1629,8 +1690,8 @@
         const unlocked = MEDALS.filter(m => p.medals[m.id]).length;
         const winRate = p.totalGames > 0 ? Math.round((p.totalWins / p.totalGames) * 100) : 0;
 
-        if (profileLevel) profileLevel.textContent = "سطح " + U.fa(lvl.level);
-        if (profileXp) profileXp.textContent = U.fa(lvl.xp) + " امتیاز";
+        if (profileLevel) profileLevel.textContent = isEnglish() ? "Level " + U.fa(lvl.level) : "سطح " + U.fa(lvl.level);
+        if (profileXp) profileXp.textContent = isEnglish() ? U.fa(lvl.xp) + " XP" : U.fa(lvl.xp) + " امتیاز";
         if (profileXpFill) profileXpFill.style.width = lvl.pct + "%";
         if (profileXpBar) profileXpBar.setAttribute("aria-valuenow", String(lvl.pct));
         if (profileLevelNote) {
@@ -1760,12 +1821,12 @@
                     row.querySelector(".history-name").textContent = info.name;
                     const meta = [];
                     if (entry.mode) {
-                        meta.push(MODE_LABEL[entry.mode] || entry.mode);
-                        if (entry.level) meta.push("سطح " + U.fa(entry.level));
+                        meta.push(tr(MODE_LABEL[entry.mode] || entry.mode));
+                        if (entry.level) meta.push(tr("سطح " + U.fa(entry.level)));
                     } else if (entry.level) {
-                        meta.push("سطح " + U.fa(entry.level));
+                        meta.push(tr("سطح " + U.fa(entry.level)));
                     }
-                    if (entry.detail) meta.push(entry.detail);
+                    if (entry.detail) meta.push(tr(entry.detail));
                     row.querySelector(".history-meta").textContent = meta.join(" · ");
                     row.querySelector(".history-badge").textContent = outcomeText[entry.outcome] || "";
                     const timeEl = row.querySelector(".history-date");
@@ -1858,6 +1919,9 @@
     }
 
     const homeSection = screens.home;
+    const playerSelectSection = screens.players;
+    const playerSwitch = document.getElementById("playerSwitch");
+    const playerSwitchBadge = document.getElementById("playerSwitchBadge");
     const gameGrid = document.getElementById("gameGrid");
     const gameSearch = document.getElementById("gameSearch");
     const gameSearchClear = document.getElementById("gameSearchClear");
@@ -1866,7 +1930,6 @@
     const recentStrip = document.getElementById("recentStrip");
     const recentClear = document.getElementById("recentClear");
     const favSection = document.getElementById("favSection");
-    const standaloneSection = document.getElementById("standaloneSection");
     const favStrip = document.getElementById("favStrip");
     const favEmpty = document.getElementById("favEmpty");
     const favCount = document.getElementById("favCount");
@@ -1878,6 +1941,58 @@
     const masterCards = gameGrid ? Array.from(gameGrid.querySelectorAll(".game-card")) : [];
     const masterById = {};
     const cardSearch = new Map();
+
+    /* گزینه‌های انتخاب تعداد بازیکن؛ کلیدها همان مقدار ذخیره‌شده در arena.players هستند */
+    const PLAYER_CHOICES = {
+        "1": { short: "۱ نفره", gridTitle: "بازی‌های تک‌نفره" },
+        "2": { short: "۲ نفره", gridTitle: "بازی‌های ۲ نفره" },
+        "3": { short: "۳ نفره", gridTitle: "بازی‌های ۳ نفره" },
+        "4": { short: "۴ نفره", gridTitle: "بازی‌های ۴ نفره" }
+    };
+
+    function readPlayerChoice() {
+        const saved = readStore(STORE_KEYS.players, "");
+        return typeof saved === "string" && PLAYER_CHOICES[saved] ? saved : "";
+    }
+
+    let playerChoice = readPlayerChoice();
+
+    function hasPlayerChoice() {
+        return !!PLAYER_CHOICES[playerChoice];
+    }
+
+    /* سازگاری هر بازی با تعداد بازیکن از حالت‌های واقعی همان بازی در INFO گرفته می‌شود:
+       - بازی بدون حالت (تک‌نفرهٔ خالص): فقط ۱ نفره
+       - cpu یا solo: ۱ نفره (تنهایی یا برابر کامپیوتر)
+       - duo: ۲ نفره
+       - trio: ۳ نفره (بازی‌های دورهمی سه‌نفره)
+       - quad: ۴ نفره (بازی‌های دورهمی چهارنفره؛ حالت تیمی جداگانه‌ای در بازی‌ها وجود ندارد) */
+    function gameFitsPlayers(id, choice) {
+        if (!choice) return true;
+        const info = INFO[id];
+        if (!info) return false;
+        const modes = Array.isArray(info.modes) ? info.modes : [];
+        if (modes.length === 0) return choice === "1";
+        if (choice === "1") return modes.indexOf("solo") !== -1 || modes.indexOf("cpu") !== -1;
+        if (choice === "2") return modes.indexOf("duo") !== -1;
+        if (choice === "3") return modes.indexOf("trio") !== -1 || modes.indexOf("quad") !== -1;
+        if (choice === "4") return modes.indexOf("quad") !== -1;
+        return false;
+    }
+
+    function syncPlayerSelect() {
+        if (playerSelectSection) {
+            playerSelectSection.querySelectorAll(".player-card[data-players]").forEach(card => {
+                const on = card.dataset.players === playerChoice;
+                card.classList.toggle("is-current", on);
+                card.setAttribute("aria-pressed", on ? "true" : "false");
+            });
+        }
+        if (playerSwitchBadge) {
+            const entry = PLAYER_CHOICES[playerChoice];
+            playerSwitchBadge.textContent = entry ? tr(entry.short) : "";
+        }
+    }
 
     function normText(value) {
         return String(value || "")
@@ -1945,8 +2060,10 @@
 
     function updateChipCounts() {
         if (!homeFilters) return;
-        const counts = { all: masterCards.length };
+        const counts = { all: 0 };
         masterCards.forEach(card => {
+            if (!gameFitsPlayers(card.dataset.game, playerChoice)) return;
+            counts.all++;
             const cat = card.dataset.cat || "";
             counts[cat] = (counts[cat] || 0) + 1;
         });
@@ -1964,12 +2081,13 @@
         let shown = 0;
 
         masterCards.forEach(card => {
+            const playerOk = gameFitsPlayers(card.dataset.game, playerChoice);
             const catOk = homeState.filter === "all" || card.dataset.cat === homeState.filter;
             const hay = cardSearch.get(card) || "";
             const searchOk = !query ||
                 hay.indexOf(query) !== -1 ||
                 hay.replace(/\s+/g, "").indexOf(compactQuery) !== -1;
-            const visible = catOk && searchOk;
+            const visible = playerOk && catOk && searchOk;
             card.classList.toggle("hidden", !visible);
             if (visible) shown++;
         });
@@ -1977,6 +2095,7 @@
         if (gridTitle) {
             if (query) gridTitle.textContent = "نتایج جست‌وجو";
             else if (homeState.filter !== "all") gridTitle.textContent = "بازی‌های " + (CAT_LABELS[homeState.filter] || "");
+            else if (PLAYER_CHOICES[playerChoice]) gridTitle.textContent = tr(PLAYER_CHOICES[playerChoice].gridTitle);
             else gridTitle.textContent = "همهٔ بازی‌ها";
         }
         if (homeResultCount) homeResultCount.textContent = U.fa(shown) + " بازی";
@@ -1991,12 +2110,17 @@
             });
         }
 
-        /* بخش‌های میان‌بر فقط در نمای پیش‌فرض نمایش داده می‌شوند */
+        /* بخش‌های میان‌بر فقط در نمای پیش‌فرض و فقط با بازی‌های سازگار با تعداد بازیکن نمایش داده می‌شوند */
         if (recentSection) {
-            recentSection.classList.toggle("hidden", active || homeState.recent.filter(id => masterById[id]).length === 0);
+            recentSection.classList.toggle("hidden", active || homeState.recent.filter(id => masterById[id] && gameFitsPlayers(id, playerChoice)).length === 0);
         }
-        if (favSection) favSection.classList.toggle("hidden", active);
-        if (standaloneSection) standaloneSection.classList.toggle("hidden", active);
+        if (favSection) {
+            /* اگر کاربر علاقه‌مندی دارد ولی هیچ‌کدام با تعداد بازیکن فعلی سازگار نیستند،
+               بخش علاقه‌مندی پنهان می‌شود تا پیام «هنوز بازی‌ای را ستاره نکرده‌ای» گمراه‌کننده نباشد. */
+            const allFavs = homeState.favorites.filter(id => masterById[id]);
+            const anyFits = allFavs.some(id => gameFitsPlayers(id, playerChoice));
+            favSection.classList.toggle("hidden", active || (allFavs.length > 0 && !anyFits));
+        }
     }
 
     function syncFavoriteButtons() {
@@ -2033,30 +2157,43 @@
     function renderStrips() {
         const active = isFilterActive();
 
-        const recents = homeState.recent.filter(id => masterById[id]);
+        const recents = homeState.recent.filter(id => masterById[id] && gameFitsPlayers(id, playerChoice));
         if (recentSection && recentStrip) {
             recentSection.classList.toggle("hidden", active || recents.length === 0);
             recentStrip.innerHTML = "";
             recents.forEach(id => recentStrip.appendChild(cloneCardForStrip(masterById[id], "recent")));
         }
 
-        const favs = homeState.favorites.filter(id => masterById[id]);
+        const allFavs = homeState.favorites.filter(id => masterById[id]);
+        const favs = allFavs.filter(id => gameFitsPlayers(id, playerChoice));
         if (favSection && favStrip) {
-            favSection.classList.toggle("hidden", active);
+            favSection.classList.toggle("hidden", active || (allFavs.length > 0 && favs.length === 0));
             favStrip.innerHTML = "";
             favs.forEach(id => favStrip.appendChild(cloneCardForStrip(masterById[id], "fav")));
             favStrip.classList.toggle("hidden", favs.length === 0);
         }
         if (favEmpty) favEmpty.classList.toggle("hidden", favs.length !== 0);
         if (favCount) favCount.textContent = favs.length ? "(" + U.fa(favs.length) + ")" : "";
-        if (standaloneSection) standaloneSection.classList.toggle("hidden", active);
 
         syncFavoriteButtons();
     }
 
     function refreshHomeView() {
+        updateChipCounts();
         applyHomeView();
         renderStrips();
+        syncPlayerSelect();
+    }
+
+    function choosePlayers(next) {
+        if (!PLAYER_CHOICES[next]) return;
+        playerChoice = next;
+        writeStore(STORE_KEYS.players, next);
+        homeState.filter = "all";
+        homeState.query = "";
+        if (gameSearch) gameSearch.value = "";
+        syncPlayerSelect();
+        show("home");
     }
 
     function pushRecent(id) {
@@ -2111,6 +2248,18 @@
     function resetHomeFilters(focusSearch) {
         homeState.filter = "all";
         clearSearch(!!focusSearch);
+    }
+
+    if (playerSelectSection) {
+        playerSelectSection.addEventListener("click", e => {
+            const card = e.target.closest(".player-card[data-players]");
+            if (!card || !playerSelectSection.contains(card)) return;
+            choosePlayers(card.dataset.players);
+        });
+    }
+
+    if (playerSwitch) {
+        playerSwitch.addEventListener("click", () => show("players"));
     }
 
     if (homeSection) {
@@ -2174,6 +2323,8 @@
     function show(id, options) {
         options = options || {};
         if (!screens[id]) id = "home";
+        /* تا وقتی تعداد بازیکن انتخاب نشده، خانه بدون عبور از صفحهٔ انتخاب باز نمی‌شود */
+        if (id === "home" && !hasPlayerChoice() && screens.players) id = "players";
 
         hideResult();
 
@@ -2184,7 +2335,7 @@
             }
         }
 
-        const resumeEntry = id !== "home" && id !== "profile" && options.resume !== false
+        const resumeEntry = id !== "home" && id !== "profile" && id !== "players" && options.resume !== false
             ? (options.resume && typeof options.resume === "object" ? options.resume : AppSaves.read(id))
             : null;
 
@@ -2193,7 +2344,7 @@
         current = id;
 
         /* هویت رنگی بازی روی کل صفحه (نوار بالا، هاله، HUD، دکمه‌ها و مودال نتیجه) */
-        if (id === "home" || id === "profile") {
+        if (id === "home" || id === "profile" || id === "players") {
             delete document.body.dataset.game;
         } else {
             document.body.dataset.game = id;
@@ -2202,21 +2353,28 @@
 
         try { window.scrollTo(0, 0); } catch (err) { /* noop */ }
 
-        backBtn.classList.toggle("hidden", id === "home");
+        /* در انتخاب اولین بازیکن هنوز جایی برای بازگشت نیست؛ بعد از انتخاب، دکمه به خانه برمی‌گردد */
+        backBtn.classList.toggle("hidden", id === "home" || (id === "players" && !hasPlayerChoice()));
         if (profileBtn) profileBtn.setAttribute("aria-current", id === "profile" ? "page" : "false");
 
         if (id === "home") {
             document.title = "بازیخانه";
             topStatus.textContent = U.fa(Object.keys(INFO).length) + " بازی، یک اپلیکیشن";
             refreshHomeView();
+            /* آموزش اولین‌بار بعد از انتخاب بازیکن و ورود به خانه نمایش داده می‌شود */
+            if (!prefs.tutorialSeen) setTimeout(maybeOpenTutorial, 650);
         } else if (id === "profile") {
             document.title = "پروفایل من | بازیخانه";
             topStatus.textContent = "آمار، رکوردها و مدال‌های تو";
             renderProfile();
+        } else if (id === "players") {
+            document.title = "انتخاب بازیکن | بازیخانه";
+            topStatus.textContent = "چند نفره بازی می‌کنید؟";
+            syncPlayerSelect();
         } else {
             const info = INFO[id];
             document.title = (info ? info.name : "بازی") + " | بازیخانه";
-            topStatus.textContent = (info ? info.name : "بازی") + " — " + settingText(id);
+            topStatus.textContent = tr((info ? info.name : "بازی") + " — " + settingText(id));
         }
 
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2265,7 +2423,22 @@
 
     updateChipCounts();
     syncSaveBadges();
-    show("home");
+    syncPlayerSelect();
+    show(hasPlayerChoice() ? "home" : "players");
+
+    /* پیوندهای قدیمی صفحه‌های تک‌فایلی با ?game= به همین برنامه می‌آیند */
+    (function openRequestedGame() {
+        function run() {
+            try {
+                const wanted = new URLSearchParams(location.search).get("game");
+                if (!wanted || !INFO[wanted] || !screens[wanted] || wanted === "home" || wanted === "profile") return;
+                show(wanted);
+                try { history.replaceState(null, "", location.pathname + location.hash); } catch (err) { /* noop */ }
+            } catch (err) { /* noop */ }
+        }
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run, { once: true });
+        else setTimeout(run, 0);
+    })();
 
     /* ---------- PWA: نصب روی دستگاه، اجرای آفلاین و ذخیره‌سازی پایدار ---------- */
     const installBtn = document.getElementById("installBtn");
@@ -2411,7 +2584,7 @@
 
         const markReady = () => {
             if (offlineReady) return;
-            setOfflineState("ready", "آماده — همهٔ ۲۴ بازی بدون اینترنت کار می‌کنند");
+            setOfflineState("ready", "آماده — همهٔ ۲۶ بازی بدون اینترنت کار می‌کنند");
             showOfflineToastOnce();
         };
 
@@ -2468,15 +2641,21 @@
 
     initServiceWorker();
 
-    /* آموزش اولین‌بار: فقط اگر کاربر قبلاً ندیده باشد */
+    /* آموزش اولین‌بار: فقط اگر کاربر قبلاً ندیده باشد و در صفحهٔ خانه باشد */
+    let tutorialAutoOpened = false;
+    function maybeOpenTutorial() {
+        if (prefs.tutorialSeen || tutorialAutoOpened) return false;
+        const homeReady = current === "home" &&
+            modal.classList.contains("hidden") &&
+            (!settingsModal || settingsModal.classList.contains("hidden")) &&
+            (!resultOverlay || resultOverlay.classList.contains("hidden")) &&
+            tutorialModal && tutorialModal.classList.contains("hidden");
+        if (!homeReady) return false;
+        tutorialAutoOpened = true;
+        openTutorial(settingsBtn);
+        return true;
+    }
     if (!prefs.tutorialSeen) {
-        setTimeout(() => {
-            const homeReady = current === "home" &&
-                modal.classList.contains("hidden") &&
-                (!settingsModal || settingsModal.classList.contains("hidden")) &&
-                (!resultOverlay || resultOverlay.classList.contains("hidden")) &&
-                tutorialModal && tutorialModal.classList.contains("hidden");
-            if (homeReady) openTutorial(settingsBtn);
-        }, 650);
+        setTimeout(maybeOpenTutorial, 650);
     }
 })();

@@ -1,6 +1,6 @@
 /* Service Worker بازیخانه — پیش‌ذخیرهٔ کامل برنامه برای اجرای آفلاین.
    با هر تغییر مهم در فایل‌ها، VERSION را یک شماره بالا ببر تا کش تازه ساخته شود. */
-const VERSION = "v4";
+const VERSION = "v8";
 const CACHE = "bazikhane-" + VERSION;
 
 const PRECACHE = [
@@ -8,6 +8,8 @@ const PRECACHE = [
     "./pinball-rush.html",
     "./block-merge.html",
     "./style.css",
+    "./i18n.js",
+    "./i18n-en.js",
     "./fx.js",
     "./app.js",
     "./chess.js",
@@ -34,6 +36,8 @@ const PRECACHE = [
     "./racing.js",
     "./defense.js",
     "./reaction.js",
+    "./pinball.js",
+    "./blockMerge.js",
     "./manifest.webmanifest",
     "./icons/icon-192.png",
     "./icons/icon-512.png",
@@ -128,8 +132,8 @@ self.addEventListener("fetch", event => {
     if (url.origin !== self.location.origin) return;
 
     if (request.mode === "navigate") {
-        // هر صفحهٔ HTML (خانه یا بازی‌های تک‌فایلی) از کش همان صفحه می‌آید؛
-        // فقط اگر همان صفحه در کش نبود، index.html به‌عنوان جایگزین آفلاین برگردانده می‌شود.
+        // هر صفحهٔ HTML (خانه یا صفحه‌های قدیمی بازی‌های ویژه که اکنون تغییرمسیرند)
+        // از کش همان صفحه می‌آید؛ فقط اگر همان صفحه در کش نبود، index.html برمی‌گردد.
         event.respondWith(staleWhileRevalidate(event, request, null));
         return;
     }
